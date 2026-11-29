@@ -34,6 +34,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:90
 .choice{border:3px solid var(--line);background:var(--card);border-radius:18px;padding:12px 20px;font-size:22px;font-weight:800;min-width:150px;min-height:56px}
 .choice small{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:2px}
 .choice.on{border-color:var(--sel);background:var(--selbg)}
+.choice.off{opacity:.35;cursor:not-allowed}
+.note{color:var(--muted);font-size:15px;margin:10px 0 0;min-height:1.4em}
 .big{margin-top:34px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:16px 54px;font-size:24px;font-weight:900;min-height:60px}
 
 /* Spiel */
@@ -90,6 +92,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:90
 
   <div class="label">Stufe</div>
   <div class="choices" id="stChoices"></div>
+  <p class="note" id="note"></p>
 
   <div class="label">Ergebnisse eintippen?</div>
   <div class="choices" id="inChoices"></div>
@@ -131,10 +134,10 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:90
 const ROUNDS = 10;
 const ZR = [1000, 10000, 100000, 1000000];
 const STUFEN = [
-  {n:'Ohne Übergang', d:'7 + 3 → 7.000 + 3.000'},
-  {n:'Mit Übergang',  d:'8 + 5 → 800 + 500'},
-  {n:'Zweistellig',   d:'34 + 8 → 340 + 80'},
-  {n:'Mal & geteilt', d:'3 · 4 → 3 · 400'}
+  {n:'Ohne Übergang', d:'70 + 20 → 70.000 + 20.000'},
+  {n:'Mit Übergang',  d:'80 + 50 → 8.000 + 5.000'},
+  {n:'Zweistellig',   d:'340 + 80 → 34.000 + 8.000'},
+  {n:'Mal & geteilt', d:'3 · 40 → 3 · 4.000'}
 ];
 const cfg = {zr:1000, st:0, input:true};
 const OPS = {'+':'+','-':'−','*':'·',':':':'};
@@ -188,9 +191,9 @@ function scale(t,k,w){
 }
 const fits = (t,N) => Math.max(t.a, t.b, val(t)) <= N;
 function chooseK(s,N,w){
-  const ks=[]; for (let k=10;k<N;k*=10) if (fits(scale(s,k,w),N)) ks.push(k);
+  const ks=[]; for (let k=100;k<N;k*=10) if (fits(scale(s,k,w),N)) ks.push(k);
   if (!ks.length) return 0;
-  return (ks.length>1 && Math.random()<.25) ? ks[ks.length-2] : ks[ks.length-1];
+  return ks[ks.length-1];
 }
 /* Ist y eine Analogie zu x (oder umgekehrt)? Tauschaufgaben zählen mit. */
 function oneDir(x,y,k){
@@ -227,19 +230,23 @@ function nearSmall(s,st){
 function makeRound(){
   const N=cfg.zr, st=cfg.st;
   for (let tries=0; tries<400; tries++){
-    const s=genSmall(st), w=Math.random()<.5?0:1, k=chooseK(s,N,w);
+    // Grundaufgabe (z. B. 7 + 2) wird nie gezeigt:
+    // kleine Aufgabe = Grundaufgabe mit Zehnern (70 + 20), große = passend zum Zahlenraum (70.000 + 20.000)
+    const base=genSmall(st), w=Math.random()<.5?0:1, k=chooseK(base,N,w);
     if (!k) continue;
-    const B=scale(s,k,w), cards=[s,B];
+    const s=scale(base,10,w), B=scale(base,k,w), cards=[s,B];
     const ok = t => t.a>0 && t.b>0 && Number.isInteger(val(t)) && val(t)>0 && fits(t,N)
                  && !cards.some(c=>equiv(c,t)||isAnalog(c,t));
     // Große Ablenker: Nachbaraufgaben groß gemacht + Stellenwert-Fehler
-    let bigs = nearSmall(s,st).map(n=>scale(n,k,w));
-    if ((s.op==='+'||s.op==='-') && k>=100){
-      const mix=[T(s.a*k, s.b*k/10, s.op), T(s.a*k/10, s.b*k, s.op)];
+    let bigs = nearSmall(base,st).map(n=>scale(n,k,w));
+    if ((base.op==='+'||base.op==='-') && k>=1000){
+      const mix=[T(base.a*k, base.b*k/10, base.op), T(base.a*k/10, base.b*k, base.op)];
       bigs.splice(ri(0,1),0,mix[ri(0,1)]);
     }
     let nb=0; for (const t of bigs){ if (nb===2) break; if (ok(t)){ cards.push(t); nb++; } }
-    let ns=0; for (const t of nearSmall(s,st)){ if (ns===2) break; if (ok(t)){ cards.push(t); ns++; } }
+    let smalls = nearSmall(base,st).map(n=>scale(n,10,w));
+    if ((base.op==='+'||base.op==='-') && Math.random()<.5) smalls.unshift(T(base.a*10, base.b, base.op));
+    let ns=0; for (const t of smalls){ if (ns===2) break; if (ok(t)){ cards.push(t); ns++; } }
     if (nb<2 || ns<2) continue;
     return {small:s, big:B, cards:shuffle(cards.map((t,i)=>({t, role:i})))};
   }
@@ -247,14 +254,23 @@ function makeRound(){
 }
 
 /* ---------- Menü ---------- */
-function choices(el, items, get, set){
+const blocked = i => cfg.zr===1000 && (i===1 || i===2);
+const syncs=[];
+function choices(el, items, get, set, isOff){
   el.innerHTML = items.map((it,i)=>`<button class="choice" data-i="${i}">${it.n}${it.d?`<small>${it.d}</small>`:''}</button>`).join('');
-  const sync=()=>el.querySelectorAll('.choice').forEach((b,i)=>b.classList.toggle('on', get()===i));
-  el.addEventListener('click',e=>{const b=e.target.closest('.choice'); if(!b) return; set(+b.dataset.i); sync();});
-  sync();
+  const sync=()=>el.querySelectorAll('.choice').forEach((b,i)=>{
+    const off = isOff ? isOff(i) : false;
+    b.disabled=off; b.classList.toggle('off', off); b.classList.toggle('on', get()===i);
+    if (off) b.title='Im Zahlenraum 1.000 nicht möglich';
+  });
+  el.addEventListener('click',e=>{const b=e.target.closest('.choice'); if(!b||b.disabled) return; set(+b.dataset.i);
+    if (blocked(cfg.st)) cfg.st=0; syncs.forEach(f=>f());});
+  syncs.push(sync); sync();
 }
+syncs.push(()=>{ document.getElementById('note').textContent =
+  cfg.zr===1000 ? 'Im Zahlenraum 1.000 gehen nur Aufgaben ohne Übergang (z. B. 70 + 20 → 700 + 200) und Mal & geteilt.' : ''; });
 choices($('zrChoices'), ZR.map(z=>({n:z===1e6?'1 Million':fmt(z)})), ()=>ZR.indexOf(cfg.zr), i=>cfg.zr=ZR[i]);
-choices($('stChoices'), STUFEN.map((s,i)=>({n:'★'.repeat(i+1)+' '+s.n, d:s.d})), ()=>cfg.st, i=>cfg.st=i);
+choices($('stChoices'), STUFEN.map((s,i)=>({n:'★'.repeat(i+1)+' '+s.n, d:s.d})), ()=>cfg.st, i=>cfg.st=i, blocked);
 choices($('inChoices'), [{n:'Ja'},{n:'Nein'}], ()=>cfg.input?0:1, i=>cfg.input=i===0);
 
 const show = id => document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
