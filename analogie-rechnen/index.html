@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analogie-Rechnen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, freundlich, kindgerecht – nichts lenkt ab
+   IDEA: Rechenkärtchen auf dem Tisch, zwei gehören zusammen
+   PICTURE: das Kartenfeld selbst, groß und mittig
+   COLOUR and TYPE: weißer Grund, Tinte, ein Blau für Auswahl, Grün/Rot für richtig/falsch; Nunito
+   LAYOUT: eine Spalte, alles zentriert, Karten im Raster */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfaf6,#14181d);--card:light-dark(#ffffff,#1d232a);--ink:light-dark(#1d2630,#eef1f4);
+  --muted:light-dark(#8b949d,#8d98a3);--line:light-dark(#e4e1d8,#2e3740);
+  --sel:#2f6fdb;--selbg:light-dark(#eaf1ff,#1b2c4a);--ok:#1e9b57;--okbg:light-dark(#e6f6ec,#163324);--bad:#d6453f;--badbg:light-dark(#fdeceb,#3a1e1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:clamp(16px,3vw,40px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-offset:3px}
+.screen{display:none;width:100%;max-width:1040px;flex-direction:column;align-items:center;text-align:center}
+.screen.on{display:flex}
+
+/* Menü */
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:900}
+.sub{color:var(--muted);margin:0 0 18px;font-size:18px}
+.label{font-size:16px;color:var(--muted);margin:26px 0 10px;font-weight:800}
+.choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.choice{border:3px solid var(--line);background:var(--card);border-radius:18px;padding:12px 20px;font-size:22px;font-weight:800;min-width:150px;min-height:56px}
+.choice small{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:2px}
+.choice.on{border-color:var(--sel);background:var(--selbg)}
+.big{margin-top:34px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:16px 54px;font-size:24px;font-weight:900;min-height:60px}
+
+/* Spiel */
+.top{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(18px,4vh,40px);gap:12px}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:800;color:var(--muted);flex:none}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.done{background:var(--ok)}.dot.miss{background:#e2a33b}.dot.now{background:var(--sel)}
+.hint{color:var(--muted);font-weight:700;font-size:17px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px);width:100%}
+.grid.wide{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:clamp(22px,4.5vh,44px) 10px;
+  font-size:clamp(22px,3.4vw,42px);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;
+  box-shadow:0 3px 0 var(--line);transition:transform .15s,opacity .35s,border-color .15s,background .15s}
+.card:hover{transform:translateY(-2px)}
+.card.sel{border-color:var(--sel);background:var(--selbg);box-shadow:0 3px 0 var(--sel)}
+.card.bad{border-color:var(--bad);background:var(--badbg);animation:shake .45s}
+.card.good{border-color:var(--ok);background:var(--okbg)}
+.card.gone{opacity:0;transform:scale(.9);pointer-events:none}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* Lösen */
+.solve{display:none;flex-direction:column;align-items:center;gap:clamp(14px,3vh,26px);width:100%}
+.row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:var(--card);border:3px solid var(--line);
+  border-radius:22px;padding:18px 26px;font-size:clamp(28px,5vw,54px);font-weight:900;font-variant-numeric:tabular-nums;width:min(100%,760px);transition:.2s}
+.row .t{white-space:nowrap}
+.row input{width:6.2em;font:inherit;font-size:inherit;text-align:center;border:3px solid var(--line);border-radius:14px;padding:4px 8px;background:var(--bg);color:var(--ink)}
+.row input:disabled{opacity:.5}
+.row.ok{border-color:var(--ok);background:var(--okbg)}
+.row.ok input{border-color:var(--ok);opacity:1}
+.row.bad{animation:shake .45s;border-color:var(--bad)}
+.row .r{white-space:nowrap}
+.arrow{font-size:28px;color:var(--muted);line-height:1;margin:-6px 0}
+.star{font-size:64px;line-height:1;height:64px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.star.pop{transform:scale(1)}
+
+/* Ende */
+.score{font-size:clamp(56px,10vw,96px);font-weight:900;line-height:1;margin:18px 0 6px}
+.row2{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ghost{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.wide{grid-template-columns:minmax(0,1fr)}.card{padding:20px 8px}}
+</style>
+</head>
+<body>
+
+<!-- Menü -->
+<section class="screen on" id="menu">
+  <h1>Rechnen mit Analogien</h1>
+  <p class="sub">Finde die kleine und die passende große Aufgabe.</p>
+
+  <div class="label">Zahlenraum</div>
+  <div class="choices" id="zrChoices"></div>
+
+  <div class="label">Stufe</div>
+  <div class="choices" id="stChoices"></div>
+
+  <div class="label">Ergebnisse eintippen?</div>
+  <div class="choices" id="inChoices"></div>
+
+  <button class="big" id="startBtn">Los geht's</button>
+</section>
+
+<!-- Spiel -->
+<section class="screen" id="game">
+  <div class="top">
+    <button class="x" id="quitBtn" aria-label="Zurück zum Menü">✕</button>
+    <div class="dots" id="dots"></div>
+    <span style="width:44px"></span>
+  </div>
+  <p class="hint" id="hint">Welche zwei Aufgaben gehören zusammen?</p>
+  <div class="grid" id="grid"></div>
+  <div class="solve" id="solve">
+    <div class="row" id="r0"></div>
+    <div class="arrow">↓</div>
+    <div class="row" id="r1"></div>
+    <div class="star" id="star">⭐</div>
+    <button class="big" id="actBtn" style="margin-top:0">Prüfen</button>
+  </div>
+</section>
+
+<!-- Ende -->
+<section class="screen" id="end">
+  <h1>Geschafft!</h1>
+  <div class="score" id="score"></div>
+  <p class="sub" id="scoreTxt"></p>
+  <div class="row2">
+    <button class="big" id="againBtn">Nochmal</button>
+    <button class="big ghost" id="menuBtn">Anderes Level</button>
+  </div>
+</section>
+
+<script>
+{
+const ROUNDS = 10;
+const ZR = [1000, 10000, 100000, 1000000];
+const STUFEN = [
+  {n:'Ohne Übergang', d:'7 + 3 → 7.000 + 3.000'},
+  {n:'Mit Übergang',  d:'8 + 5 → 800 + 500'},
+  {n:'Zweistellig',   d:'34 + 8 → 340 + 80'},
+  {n:'Mal & geteilt', d:'3 · 4 → 3 · 400'}
+];
+const cfg = {zr:1000, st:0, input:true};
+const OPS = {'+':'+','-':'−','*':'·',':':':'};
+
+const $ = id => document.getElementById(id);
+const ri = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const fmt = n => n.toLocaleString('de-DE');
+const txt = t => `${fmt(t.a)} ${OPS[t.op]} ${fmt(t.b)}`;
+const val = t => t.op==='+'?t.a+t.b : t.op==='-'?t.a-t.b : t.op==='*'?t.a*t.b : t.a/t.b;
+const T = (a,b,op) => ({a,b,op});
+
+/* ---------- Aufgaben erzeugen ---------- */
+function genSmall(st){
+  const coin = Math.random() < .5;
+  if (st===0){
+    if (coin){ const a=ri(1,9); return T(a, ri(1,10-a), '+'); }
+    const a=ri(3,10); return T(a, ri(1,a-1), '-');
+  }
+  if (st===1){
+    if (coin){ const a=ri(2,9); return T(a, ri(11-a,9), '+'); }
+    const a=ri(11,17); return T(a, ri(a-9,9), '-');
+  }
+  if (st===2){
+    if (coin){
+      const a=ri(12,88);
+      if (Math.random()<.6 || 99-a<11) return T(a, ri(2,Math.min(9,99-a)), '+');
+      return T(a, ri(11,99-a), '+');
+    }
+    const a=ri(21,99);
+    if (Math.random()<.6) return T(a, ri(2,9), '-');
+    return T(a, ri(11,a-2), '-');
+  }
+  if (coin) return T(ri(2,9), ri(2,9), '*');
+  const d=ri(2,9), q=ri(2,9); return T(d*q, d, ':');
+}
+function inLevel(t,st){
+  const v=val(t);
+  if (!(t.a>0 && t.b>0 && Number.isInteger(v) && v>0)) return false;
+  if (st===0) return t.op==='+' ? v<=10 : (t.op==='-' && t.a<=10);
+  if (st===1) return (t.op==='+'||t.op==='-') && t.a<=18 && t.b<=9 && v<=18;
+  if (st===2) return (t.op==='+'||t.op==='-') && t.a<=99 && t.b<=99 && v<=99;
+  if (t.op==='*') return t.a>=2 && t.a<=10 && t.b>=2 && t.b<=10;
+  if (t.op===':') return t.b>=2 && t.b<=10 && v>=2 && v<=10;
+  return false;
+}
+function scale(t,k,w){
+  if (t.op==='+'||t.op==='-') return T(t.a*k, t.b*k, t.op);
+  if (t.op==='*') return w ? T(t.a, t.b*k, '*') : T(t.a*k, t.b, '*');
+  return T(t.a*k, t.b, ':');
+}
+const fits = (t,N) => Math.max(t.a, t.b, val(t)) <= N;
+function chooseK(s,N,w){
+  const ks=[]; for (let k=10;k<N;k*=10) if (fits(scale(s,k,w),N)) ks.push(k);
+  if (!ks.length) return 0;
+  return (ks.length>1 && Math.random()<.25) ? ks[ks.length-2] : ks[ks.length-1];
+}
+/* Ist y eine Analogie zu x (oder umgekehrt)? Tauschaufgaben zählen mit. */
+function oneDir(x,y,k){
+  if (x.op!==y.op) return false;
+  const forms = (x.op==='+'||x.op==='*') ? [x, T(x.b,x.a,x.op)] : [x];
+  return forms.some(f=>{
+    if (f.op==='+'||f.op==='-') return y.a===f.a*k && y.b===f.b*k;
+    if (f.op==='*') return (y.a===f.a*k && y.b===f.b) || (y.a===f.a && y.b===f.b*k);
+    return y.a===f.a*k && y.b===f.b;
+  });
+}
+function isAnalog(x,y){
+  for (let k=10;k<=1e6;k*=10) if (oneDir(x,y,k)||oneDir(y,x,k)) return true;
+  return false;
+}
+const equiv = (x,y) => x.op===y.op && ((x.a===y.a&&x.b===y.b) || ((x.op==='+'||x.op==='*') && x.a===y.b && x.b===y.a));
+
+function nearSmall(s,st){
+  const c=[], add=(a,b,op)=>c.push(T(a,b,op));
+  if (s.op===':'){
+    const d=s.b, q=s.a/s.b;
+    add(d*(q+1),d,':'); add(d*(q-1),d,':'); add((d+1)*q,d+1,':'); add((d-1)*q,d-1,':');
+    add(s.a, s.b, '*');
+  } else {
+    for (const d of [-2,-1,1,2]){ add(s.a+d,s.b,s.op); add(s.a,s.b+d,s.op); }
+    if (s.op==='+') add(s.a+s.b, s.b, '-');
+    if (s.op==='-') add(s.a-s.b, s.b, '+');
+    if (s.op==='*' && s.a*s.b<=90){ add(s.a*s.b, s.a, ':'); }
+  }
+  for (let i=0;i<4;i++) c.push(genSmall(st));
+  return shuffle(c).filter(t=>inLevel(t,st));
+}
+
+function makeRound(){
+  const N=cfg.zr, st=cfg.st;
+  for (let tries=0; tries<400; tries++){
+    const s=genSmall(st), w=Math.random()<.5?0:1, k=chooseK(s,N,w);
+    if (!k) continue;
+    const B=scale(s,k,w), cards=[s,B];
+    const ok = t => t.a>0 && t.b>0 && Number.isInteger(val(t)) && val(t)>0 && fits(t,N)
+                 && !cards.some(c=>equiv(c,t)||isAnalog(c,t));
+    // Große Ablenker: Nachbaraufgaben groß gemacht + Stellenwert-Fehler
+    let bigs = nearSmall(s,st).map(n=>scale(n,k,w));
+    if ((s.op==='+'||s.op==='-') && k>=100){
+      const mix=[T(s.a*k, s.b*k/10, s.op), T(s.a*k/10, s.b*k, s.op)];
+      bigs.splice(ri(0,1),0,mix[ri(0,1)]);
+    }
+    let nb=0; for (const t of bigs){ if (nb===2) break; if (ok(t)){ cards.push(t); nb++; } }
+    let ns=0; for (const t of nearSmall(s,st)){ if (ns===2) break; if (ok(t)){ cards.push(t); ns++; } }
+    if (nb<2 || ns<2) continue;
+    return {small:s, big:B, cards:shuffle(cards.map((t,i)=>({t, role:i})))};
+  }
+  return null;
+}
+
+/* ---------- Menü ---------- */
+function choices(el, items, get, set){
+  el.innerHTML = items.map((it,i)=>`<button class="choice" data-i="${i}">${it.n}${it.d?`<small>${it.d}</small>`:''}</button>`).join('');
+  const sync=()=>el.querySelectorAll('.choice').forEach((b,i)=>b.classList.toggle('on', get()===i));
+  el.addEventListener('click',e=>{const b=e.target.closest('.choice'); if(!b) return; set(+b.dataset.i); sync();});
+  sync();
+}
+choices($('zrChoices'), ZR.map(z=>({n:z===1e6?'1 Million':fmt(z)})), ()=>ZR.indexOf(cfg.zr), i=>cfg.zr=ZR[i]);
+choices($('stChoices'), STUFEN.map((s,i)=>({n:'★'.repeat(i+1)+' '+s.n, d:s.d})), ()=>cfg.st, i=>cfg.st=i);
+choices($('inChoices'), [{n:'Ja'},{n:'Nein'}], ()=>cfg.input?0:1, i=>cfg.input=i===0);
+
+const show = id => document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+
+/* ---------- Spiel ---------- */
+let game;
+function startGame(){
+  game = {n:0, results:[]};
+  show('game'); nextRound();
+}
+function drawDots(){
+  $('dots').innerHTML = Array.from({length:ROUNDS},(_,i)=>{
+    const r=game.results[i]; const c = r===true?'done':r===false?'miss':i===game.n?'now':'';
+    return `<span class="dot ${c}"></span>`;
+  }).join('');
+}
+function nextRound(){
+  if (game.n>=ROUNDS) return endGame();
+  const r = makeRound();
+  game.round=r; game.sel=[]; game.err=false; game.lock=false;
+  const g=$('grid');
+  g.classList.toggle('wide', cfg.zr>=100000);
+  g.innerHTML = r.cards.map((c,i)=>`<button class="card" data-i="${i}"></button>`).join('');
+  g.querySelectorAll('.card').forEach((b,i)=>b.textContent=txt(r.cards[i].t));
+  g.style.display='grid'; $('solve').style.display='none'; $('hint').style.visibility='visible';
+  drawDots();
+}
+$('grid').addEventListener('click', e=>{
+  const b=e.target.closest('.card'); if (!b || game.lock) return;
+  const i=+b.dataset.i, sel=game.sel;
+  if (sel.includes(i)){ sel.splice(sel.indexOf(i),1); b.classList.remove('sel'); return; }
+  sel.push(i); b.classList.add('sel');
+  if (sel.length<2) return;
+  game.lock=true;
+  const btns=[...$('grid').children], roles=sel.map(j=>game.round.cards[j].role).sort();
+  setTimeout(()=>{
+    if (roles[0]===0 && roles[1]===1){
+      sel.forEach(j=>{btns[j].classList.remove('sel'); btns[j].classList.add('good');});
+      btns.forEach((x,j)=>{ if(!sel.includes(j)) x.classList.add('gone'); });
+      setTimeout(showSolve, 650);
+    } else {
+      game.err=true;
+      sel.forEach(j=>{btns[j].classList.remove('sel'); btns[j].classList.add('bad');});
+      setTimeout(()=>{ sel.forEach(j=>btns[j].classList.remove('bad')); game.sel=[]; game.lock=false; }, 650);
+    }
+  }, 220);
+});
+
+function showSolve(){
+  const r=game.round;
+  $('grid').style.display='none'; $('hint').style.visibility='hidden';
+  $('solve').style.display='flex'; $('star').classList.remove('pop');
+  [r.small, r.big].forEach((t,i)=>{
+    const row=$('r'+i); row.className='row';
+    row.innerHTML = `<span class="t"></span><span>=</span>` +
+      (cfg.input ? `<input id="in${i}" inputmode="numeric" autocomplete="off" aria-label="Ergebnis">`
+                 : `<span class="r"></span>`);
+    row.querySelector('.t').textContent=txt(t);
+    if (!cfg.input){ row.querySelector('.r').textContent=fmt(val(t)); row.classList.add('ok'); }
+  });
+  if (cfg.input){
+    game.step=0; $('in1').disabled=true; $('in0').focus();
+    $('actBtn').textContent='Prüfen'; $('actBtn').style.visibility='visible';
+  } else {
+    $('star').classList.add('pop'); $('actBtn').textContent='Weiter →'; game.step=2;
+  }
+}
+function check(){
+  if (game.step>=2){ finishRound(); return; }
+  const i=game.step, inp=$('in'+i), row=$('r'+i);
+  const want=val(i?game.round.big:game.round.small);
+  const got=Number(inp.value.replace(/\D/g,''));
+  if (inp.value.trim()!=='' && got===want){
+    inp.value=fmt(want); inp.disabled=true; row.classList.add('ok');
+    if (i===0){ game.step=1; $('in1').disabled=false; $('in1').focus(); }
+    else { game.step=2; $('star').classList.add('pop'); $('actBtn').style.visibility='hidden'; setTimeout(finishRound, 1100); }
+  } else {
+    if (inp.value.trim()!=='') game.err=true;
+    row.classList.remove('bad'); void row.offsetWidth; row.classList.add('bad');
+    inp.select();
+  }
+}
+function finishRound(){
+  if (game.results.length>game.n) return;
+  game.results.push(!game.err); game.n++; nextRound();
+}
+$('actBtn').addEventListener('click', check);
+$('solve').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); check(); } });
+
+function endGame(){
+  const ok=game.results.filter(Boolean).length;
+  $('score').textContent = '⭐ '+ok+' / '+ROUNDS;
+  $('scoreTxt').textContent = ok===ROUNDS ? 'Alles ohne Fehler – super!' : ok+' Runden ganz ohne Fehler.';
+  show('end');
+}
+$('startBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', startGame);
+$('menuBtn').addEventListener('click', ()=>show('menu'));
+$('quitBtn').addEventListener('click', ()=>show('menu'));
+
+window.__test = {makeRound, cfg, isAnalog, val};
+}
+</script>
+</body>
+</html>
