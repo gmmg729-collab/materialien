@@ -190,7 +190,7 @@
     <details style="margin-top:14px">
       <summary>Eigenen Satz eingeben</summary>
       <p>Satzglieder mit <b>|</b> trennen. Das <b>Subjekt</b> steht zuerst, das <b>Verb</b> als Zweites.<br>
-      Beispiel: <i>Balou | singt | heute | mit der Klasse 4a | ein Lied</i></p>
+      Beispiel: <i>Balou | singt | heute | mit der Klasse 4a | ein Lied</i><br>Zweiteiliges Prädikat: zweiten Teil mit <b>*</b> markieren, z. B. <i>Oma | hat | heute | einen Kuchen | *gebacken</i></p>
       <input type="text" id="ownInput" placeholder="Subjekt | Verb | … | …">
       <button class="tool" id="ownBtn">Satz übernehmen</button>
       <span id="ownMsg" class="label"></span>
@@ -241,7 +241,7 @@
 
 <script>
 const NAMES={S:"Subjekt",P:"Prädikat",O:"Objekt (Wen/Was?)",D:"Objekt (Wem?)",Z:"Zeit",L:"Ort",A:"Angabe",X:"Satzglied"};
-const s=(str)=>str.split("|").map(x=>{const [w,t]=x.split("#");const tt=t.trim();return {w:w.trim(),t:tt[0],indef:tt.includes("!"),dir:tt.includes(">"),adv:tt.includes("~")};});
+const s=(str)=>str.split("|").map(x=>{const [w,t]=x.split("#");const tt=t.trim();return {w:w.trim(),t:tt[0],p2:tt.includes("2"),indef:tt.includes("!"),dir:tt.includes(">"),adv:tt.includes("~")};});
 
 const LEVELS=[
  {name:"Stufe 1",desc:"3 Satzglieder",hint:"Wer? – Was tut er/sie? – Wen oder was?",sentences:[
@@ -287,7 +287,21 @@ const LEVELS=[
   s("Lisa#S|reitet#P|am Nachmittag#Z|mit ihrer Freundin#A|auf ihrem Pony#L|über die Wiese#L>"),
   s("Papa#S|schenkt#P|zum Geburtstag#Z|der Mama#D|im Restaurant#L|einen Blumenstrauß#O!"),
   s("die Verkäuferin#S|berät#P|am Vormittag#Z|im Laden#L|sehr freundlich#A~|die Kunden#O")
+ ]},
+ {name:"Stufe 5",desc:"Zweiteiliges Prädikat",twoPart:true,hint:"Achtung, Detektive: Hier versteckt sich das Prädikat in zwei Teilen! Findest du beide?",sentences:[
+  s("Balou#S|räumt#P|heute#Z|das Klassenzimmer#O|auf#P2"),
+  s("Oma#S|hat#P|am Sonntag#Z|einen Kuchen#O!|gebacken#P2"),
+  s("Sven#S|will#P|heute#Z|Saxofon#O!|spielen#P2"),
+  s("Lisa#S|ruft#P|am Abend#Z|ihre Freundin#O|an#P2"),
+  s("Papa#S|hat#P|in der Garage#L|das Auto#O|repariert#P2"),
+  s("Mama#S|kauft#P|am Morgen#Z|im Supermarkt#L|ein#P2"),
+  s("der Lehrer#S|teilt#P|am Montag#Z|die Hefte#O|aus#P2"),
+  s("wir Kinder#S|dürfen#P|in der Pause#Z|draußen#L|spielen#P2"),
+  s("Barbara#S|hat#P|auf der Wiese#L|Blumen#O!|gepflückt#P2"),
+  s("das Baby#S|schläft#P|am Abend#Z|schnell#A~|ein#P2"),
+  s("Balou#S|hat#P|der Klasse 4a#D|ein Geschenk#O!|mitgebracht#P2")
  ]}
+
 ];
 
 const state={lvl:0,idx:0,progress:{},pool:[],built:[],punct:null,fails:0,own:null};
@@ -297,7 +311,8 @@ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function cur(){return state.own||LEVELS[state.lvl].sentences[state.idx];}
 function key(){return state.own?"own":state.lvl+"-"+state.idx;}
 function sIdx(parts){return parts.findIndex(p=>p.t==="S");}
-function pIdx(parts){return parts.findIndex(p=>p.t==="P");}
+function pIdx(parts){return parts.findIndex(p=>p.t==="P"&&!p.p2);}
+function p2Idx(parts){return parts.findIndex(p=>p.p2);}
 function render(parts,order,punct){return cap(order.map(i=>parts[i].w).join(" "))+punct;}
 
 function prog(){
@@ -327,6 +342,7 @@ function setupTokens(){
 }
 
 function draw(){
+  syncPredToggle();
   // levels
   const L=$("levels"); L.innerHTML="";
   LEVELS.forEach((lv,i)=>{
@@ -383,7 +399,7 @@ function draw(){
     const li=document.createElement("li");
     li.innerHTML=`<span class="nr">${n+1}</span>`;
     f.order.forEach((pi,k)=>{
-      const p=parts[pi]; const c=document.createElement("span"); c.className="chunk "+p.t+(f.marks&&f.marks.S&&pi===sIdx(parts)?" subjmark":"")+(f.marks&&f.marks.P&&pi===pIdx(parts)?" predmark":"");
+      const p=parts[pi]; const c=document.createElement("span"); c.className="chunk "+p.t+(f.marks&&f.marks.S&&pi===sIdx(parts)?" subjmark":"")+(f.marks&&f.marks.P&&(pi===pIdx(parts)||pi===p2Idx(parts))?" predmark":"");
       c.innerHTML=`<span>${k===0?cap(p.w):p.w}</span><span class="nm">${NAMES[p.t]}</span>`;
       li.appendChild(c);
     });
@@ -414,7 +430,7 @@ function permutations(arr){
 // 3. Richtungsangaben (über die Brücke, zur Mama) stehen ganz am Ende.
 // 4. Unbestimmte Objekte (eine Suppe, Blumen) stehen nach der Zeitangabe und nach Wie-Wörtern (gerne, schnell).
 // 5. Wie-Wörter (gerne, sehr schnell) stehen nach der Zeitangabe.
-// 6. Die Zeitangabe steht nicht ganz am Schluss, wenn noch zwei oder mehr andere Satzglieder dahinter stehen.
+// 6. Die Zeitangabe steht nicht ganz am Schluss des Satzes, wenn davor noch zwei oder mehr andere Satzglieder stehen.
 function tailOk(parts,tail){
   const rest=tail.filter(i=>parts[i].t!=="S"); // ohne Subjekt
   const pos=i=>rest.indexOf(i);
@@ -425,12 +441,18 @@ function tailOk(parts,tail){
   for(const z of idx(p=>p.t==="Z")){
     for(const o of idx(p=>p.t==="O"&&p.indef)) if(pos(z)>pos(o)) return false;
     for(const a of idx(p=>p.adv)) if(pos(z)>pos(a)) return false;
-    if(rest.length>=2&&pos(z)===rest.length-1) return false;
+    if(p2Idx(parts)<0&&rest.length>=2&&pos(z)===rest.length-1) return false; // mit 2. Prädikatteil steht die Zeit nicht am Satzende
   }
   for(const a of idx(p=>p.adv)) for(const o of idx(p=>p.t==="O"&&p.indef)) if(pos(a)>pos(o)) return false;
   return true;
 }
 
+function predForced(){return !state.own&&!!LEVELS[state.lvl].twoPart;}
+function syncPredToggle(){
+  const t=$("optPred");
+  if(predForced()){if(!t.disabled){state.predBefore=t.checked;}t.checked=true;t.disabled=true;t.parentElement.title="In Stufe 5 ist der Prädikatfinder immer an.";}
+  else if(t.disabled){t.disabled=false;t.checked=!!state.predBefore;t.parentElement.title="";}
+}
 function check(){
   const parts=cur();
   if(state.pending){fb("Beantworte zuerst die Frage im farbigen Feld!","info");return;}
@@ -446,16 +468,18 @@ function check(){
   if(v>1){fb("Das Verb „"+parts[pIdx(parts)].w+"“ steht an der falschen Stelle. Im Aussagesatz steht es an 2. Stelle, im Fragesatz ganz vorne.","bad");return;}
   if(v===0&&state.punct!=="?"){fb("Das Verb steht ganz vorne – dann ist es eine Frage. Welches Satzzeichen passt?","bad");return;}
   if(v===1&&state.punct!=="."){fb("Das ist ein Aussagesatz (Verb an 2. Stelle). Welches Satzzeichen passt?","bad");return;}
+  const p2=p2Idx(parts);
+  if(p2>=0&&order[order.length-1]!==p2){fb("Das klingt noch nicht richtig. Tipp: Ein Teil des Prädikats steht ganz am Ende!","bad");return;}
   const subjOk = v===0 ? order[1]===si : (order[0]===si||order[2]===si);
   if(!subjOk){fb("Fast! Das klingt aber komisch. Tipp: Setze „"+parts[si].w+"“ direkt hinter das Verb.","info");return;}
-  const tail=order.slice(v+1);
+  const tail=p2>=0?order.slice(v+1,-1):order.slice(v+1);
   if(!tailOk(parts,tail)){fb("Fast! Hinter dem Verb klingt die Reihenfolge noch komisch. Tausche die Karten hinter „"+parts[pIdx(parts)].w+"“.","info");return;}
   const pr=prog();
   const k=render(parts,order,state.punct);
   if(pr.found.some(f=>render(parts,f.order,f.punct)===k)){fb("Diesen Satz hast du schon gefunden. Probier eine andere Reihenfolge!","info");return;}
   const steps=[];
   if($("optSubj").checked) steps.push("S");
-  if($("optPred").checked) steps.push("P");
+  if($("optPred").checked||predForced()) steps.push("P");
   if(steps.length){state.pending={order,punct:state.punct,k,steps,marks:{}};showFinder();return;}
   commit(order,state.punct,k,{});
 }
@@ -469,7 +493,7 @@ function commit(order,punct,k,marks){
   const praise=["Richtig! 👍","Super gemacht! ⭐","Klasse! 🎯","Prima, ein neuer Satz! ✨","Toll umgestellt! 🔁"];
   let extra="";
   if(marks.S) extra+="  –  Subjekt: „"+parts[sIdx(parts)].w+"“";
-  if(marks.P) extra+="  –  Prädikat: „"+parts[pIdx(parts)].w+"“";
+  if(marks.P) extra+="  –  Prädikat: „"+parts[pIdx(parts)].w+(p2Idx(parts)>=0?" … "+parts[p2Idx(parts)].w:"")+"“";
   const colored=order.map((i,n)=>`<span class="chunk ${parts[i].t}"><span>${n===0?cap(parts[i].w):parts[i].w}</span><span class="nm">${NAMES[parts[i].t]}</span></span>`).join(" ")+`<span class="pm">${punct}</span>`;
   fb(praise[Math.floor(Math.random()*praise.length)]+"&nbsp; "+colored,"ok",true);
   state.pending=null; $("subjq").style.display="none";
@@ -491,6 +515,8 @@ function finderQuestion(step){
 function showFinder(){
   const parts=cur(),pd=state.pending,Q=$("subjq"),step=pd.steps[0];
   const isS=step==="S", target=isS?sIdx(parts):pIdx(parts);
+  const p2=p2Idx(parts), targets=isS?[target]:(p2>=0?[target,p2]:[target]);
+  pd.got=pd.got||[];
   Q.className="subjq"+(isS?"":" pred");
   Q.style.display="block";
   Q.innerHTML=`<div class="label">${isS?"🔍 Subjektfinder: Finde das Subjekt.":"🔎 Prädikatfinder: Finde das Prädikat (Verb)."} Tippe die richtige Karte an.</div>
@@ -499,7 +525,16 @@ function showFinder(){
   pd.order.forEach((pi,n)=>{
     const b=document.createElement("button");b.className="tok";b.textContent=n===0?cap(parts[pi].w):parts[pi].w;
     if(pd.marks.S&&pi===sIdx(parts)) b.style.background="var(--S)";
+    if(!isS&&pd.got.includes(pi)) b.style.background="var(--P)";
     b.onclick=()=>{
+      if(!isS&&targets.length>1&&targets.includes(pi)){
+        if(pd.got.includes(pi)) return;
+        pd.got.push(pi); b.style.background="var(--P)";
+        if(pd.got.length<targets.length){fb("Richtig, „"+parts[pi].w+"“ gehört zum Prädikat! Aber das Prädikat hat hier zwei Teile. Findest du den zweiten Teil?","ok");return;}
+        pd.marks.P=true; pd.steps.shift();
+        if(pd.steps.length) showFinder(true); else commit(pd.order,pd.punct,pd.k,pd.marks);
+        return;
+      }
       if(pi===target){
         pd.marks[step]=true; pd.steps.shift();
         if(pd.steps.length){fb("Richtig! „"+parts[target].w+"“ ist das Subjekt. Und jetzt: Was tut …?","ok");showFinder(true);}
@@ -508,7 +543,7 @@ function showFinder(){
         b.classList.add("shake");b.style.opacity=".4";
         let m;
         if(isS) m = pi===pIdx(parts)?"Das ist das Verb (Prädikat). Frag noch einmal: Wer oder was …?":"Nein, „"+parts[pi].w+"“ passt nicht. Setze die Karte in die Frage ein: Klingt die Antwort richtig?";
-        else m = pi===sIdx(parts)?"Das ist das Subjekt. Gesucht ist, was es tut!":"Nein, „"+parts[pi].w+"“ sagt nicht, was jemand tut. Such das Verb!";
+        else m = pi===sIdx(parts)?"Das ist das Subjekt. Gesucht ist, was es tut!":"Nein, „"+parts[pi].w+"“ sagt nicht, was jemand tut. Such das Verb"+(targets.length>1?" – es hat zwei Teile!":"!");
         fb(m,"bad");
       }
     };
@@ -545,7 +580,8 @@ $("optColors").onchange=e=>document.body.classList.toggle("colors",e.target.chec
 $("ownBtn").onclick=()=>{
   const raw=$("ownInput").value.replace(/[.?!]\s*$/,"").split("|").map(x=>x.trim()).filter(Boolean);
   if(raw.length<3){$("ownMsg").textContent="Bitte mindestens 3 Satzglieder mit | trennen.";return;}
-  const parts=raw.map((w,i)=>({w:i===0?w:w,t:i===0?"S":i===1?"P":"X"}));
+  const parts=raw.map((w,i)=>w.startsWith("*")?{w:w.slice(1).trim(),t:"P",p2:true}:{w,t:i===0?"S":i===1?"P":"X"});
+  const p2i=parts.findIndex(p=>p.p2); if(p2i>=0&&p2i!==parts.length-1){parts.push(parts.splice(p2i,1)[0]);}
   // Artikel am Satzanfang klein schreiben, damit er an anderer Stelle richtig steht
   if(/^(Der|Die|Das|Ein|Eine|Mein|Meine|Dein|Deine|Unser|Unsere|Wir)\s/.test(parts[0].w)) parts[0].w=parts[0].w.charAt(0).toLowerCase()+parts[0].w.slice(1);
   delete state.progress.own;
