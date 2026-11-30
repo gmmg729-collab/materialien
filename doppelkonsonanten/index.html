@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppelkonsonanten – Verlängern</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: ruhig, minimal, für Grundschulkinder
+     IDEA: Forscher-Parcours – eine Aufgabe pro Seite
+     PICTURE: großes Wort mit Silbenbögen
+     COLOUR and TYPE: warmes Papier, Orange als Akzent; Andika
+     LAYOUT: eine Karte, wenig Text */
+  :root{
+    color-scheme:light;
+    --bg:#fff8ec; --card:#fff; --ink:#2b2a33; --soft:#7a7684;
+    --a:#e8590c; --a-soft:#fff0e3; --ok:#2f9e44; --ok-soft:#e9f8ec;
+    --no:#c92a2a; --no-soft:#fdecec; --blue:#1c7ed6; --blue-soft:#e7f2fd; --yel:#fff4d6;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:'Andika',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+       min-height:100vh;display:flex;justify-content:center;padding:20px 14px;overflow-x:clip}
+  .app{width:100%;max-width:720px}
+  .card{background:var(--card);border-radius:24px;padding:28px;box-shadow:0 4px 0 #0000000f,0 10px 30px #0000000a}
+  h2{margin:0 0 10px;font-size:1.5rem}
+  p{font-size:1.2rem;line-height:1.5;margin:0 0 12px}
+  i{font-style:normal}
+  .reveal i{color:var(--a);font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  .big{font-size:3rem;font-weight:700;text-align:center;margin:14px 0 8px}
+  .gap{display:inline-block;min-width:1.6em;border-bottom:5px solid var(--a);color:var(--a);text-align:center}
+  .q{text-align:center;color:var(--soft);font-size:1.05rem;margin:6px 0 12px}
+  /* Silbenbögen */
+  .s{display:inline-block;padding:0 3px 6px;border-bottom:4px solid #b8b2a7;border-radius:0 0 50% 50%/0 0 14px 14px;margin:0 2px}
+  .s.key{border-color:var(--blue);background:var(--blue-soft);border-radius:10px 10px 50% 50%/10px 10px 14px 14px}
+  .vow{color:var(--blue);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+  .opts.col{grid-template-columns:1fr}
+  button{font-family:inherit;font-size:1.3rem;font-weight:700;border:0;border-radius:16px;padding:14px 16px;cursor:pointer;min-height:48px;
+         background:var(--a-soft);color:var(--ink);box-shadow:0 4px 0 #e8590c40;transition:transform .08s;line-height:1.35}
+  .opts.col button{text-align:left;font-size:1.15rem}
+  button:hover:not(:disabled){transform:translateY(-2px)}
+  button:active:not(:disabled){transform:translateY(2px)}
+  button:focus-visible{outline:4px solid var(--blue)}
+  button:disabled{cursor:default;opacity:.45}
+  button.right{background:var(--ok-soft);box-shadow:0 4px 0 #2f9e4450;opacity:1}
+  button.wrong{background:var(--no-soft);box-shadow:0 4px 0 #c92a2a40}
+  button.sel{outline:4px solid var(--blue)}
+  .primary{background:var(--a);color:#fff;box-shadow:0 4px 0 #a33f06;display:block;margin:22px auto 0;padding:14px 34px}
+  .say{background:var(--blue-soft);box-shadow:0 4px 0 #1c7ed640;font-size:1.1rem;padding:8px 16px;display:block;margin:4px auto 12px;min-height:44px}
+  .feedback{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:1.15rem;line-height:1.5;display:none}
+  .feedback.ok{display:block;background:var(--ok-soft)}
+  .feedback.no{display:block;background:var(--no-soft)}
+  .feedback.hm{display:block;background:var(--yel)}
+  /* Puzzle */
+  .puzzle{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+  .puzzle button{width:100%;font-size:1.45rem}
+  .pl{border-radius:16px 4px 4px 16px}
+  .pr{border-radius:4px 16px 16px 4px;background:#e7f2fd;box-shadow:0 4px 0 #1c7ed640}
+  .pr.right,.pl.right{visibility:hidden}
+  .done-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;min-height:52px}
+  .done-row span.w{background:var(--ok-soft);border-radius:12px;padding:6px 12px;font-size:1.35rem;font-weight:700}
+  .baskets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .basket{border:3px dashed #d9cfbf;border-radius:18px;padding:10px;min-height:90px}
+  .basket h3{margin:0 0 6px;font-size:1.05rem;text-align:center}
+  .chip{display:inline-block;background:#fff;border-radius:10px;padding:4px 10px;margin:3px;font-size:1.15rem;font-weight:700;box-shadow:0 2px 0 #0000001a}
+  .rule{background:var(--yel);border-radius:18px;padding:18px 20px;margin:12px 0;font-size:1.2rem;line-height:2}
+  .slot{display:inline-block;min-width:3em;text-align:center;border-bottom:4px solid var(--a);color:var(--a);font-weight:700;padding:0 6px}
+  .slot.cur{background:#ffe8cc;border-radius:6px 6px 0 0}
+  .stations{display:flex;gap:6px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .st{font-size:.85rem;padding:3px 10px;border-radius:999px;background:#efe8db;color:var(--soft)}
+  .st.done{background:var(--ok-soft);color:var(--ok)} .st.cur{background:var(--a);color:#fff}
+  .heft{background:#fff;border-radius:6px;padding:22px 22px 22px 52px;position:relative;
+        background-image:repeating-linear-gradient(#fff 0 35px,#c9dcf2 35px 36px);
+        box-shadow:0 4px 0 #0000000f,0 10px 30px #0000000d;line-height:36px}
+  .heft::before{content:"";position:absolute;left:36px;top:0;bottom:0;width:2px;background:#f08c8c}
+  .heft h3{margin:0;font-size:1.35rem;line-height:36px;color:var(--a)}
+  .heft p,.heft li{margin:0;font-size:1.15rem;line-height:36px}
+  .heft ol,.heft ul{margin:0;padding-left:24px}
+  .heft b{color:var(--blue)}
+  .words{display:flex;flex-wrap:wrap;gap:0 14px;font-size:1.15rem}
+  .center{text-align:center}
+  @media (max-width:540px){ .big{font-size:2.3rem} .card{padding:18px} button{font-size:1.15rem} .puzzle button{font-size:1.25rem} .heft{padding-left:42px} .heft::before{left:28px} }
+</style>
+</head>
+<body>
+<div class="app"><div class="card" id="screen"></div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const screen = $("#screen");
+const STATIONS = ["Silben","Vokal","Verlängern","Merkheft"];
+const canSpeak = "speechSynthesis" in window;
+function speak(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=.7; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function sayBtn(t){ return canSpeak ? `<button class="say" data-say="${t}">🔊</button>` : ""; }
+screen.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if(b) speak(b.dataset.say); });
+const bar = n => '<div class="stations">' + STATIONS.map((s,i)=>`<span class="st ${i<n?'done':i===n?'cur':''}">${s}</span>`).join("") + '</div>';
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function choice(el, opts, onDone, col=false){
+  el.innerHTML = `<div class="opts ${col?'col':''}">${opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div><div class="feedback"></div>`;
+  const fb = el.querySelector(".feedback");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const o = opts[b.dataset.i];
+    if(o.ok){
+      b.classList.add("right"); el.querySelectorAll("button").forEach(x=>x.disabled=true);
+      if(o.msg){ fb.className="feedback ok"; fb.innerHTML="✅ "+o.msg; }
+      onDone && onDone();
+    } else {
+      b.classList.add("wrong"); b.disabled = true;
+      fb.className="feedback no"; fb.innerHTML="🤔 "+(o.msg||"Versuch es noch einmal.");
+    }
+  });
+}
+function nextBtn(el, label, fn){ const b=document.createElement("button"); b.className="primary"; b.innerHTML=label; b.onclick=fn; el.appendChild(b); }
+
+/* ---------- Wortliste: immer dieselben Wörter ----------
+   syl = Silben, k = Silbe mit dem Vokal, auf den es ankommt */
+const WORDS = [
+  {w:"hoffen",    syl:["hof","fen"],         k:0, short:true},
+  {w:"Ofen",      syl:["O","fen"],           k:0, short:false},
+  {w:"schaffen",  syl:["schaf","fen"],       k:0, short:true},
+  {w:"Männer",    syl:["Män","ner"],         k:0, short:true},
+  {w:"Hase",      syl:["Ha","se"],           k:0, short:false},
+  {w:"lassen",    syl:["las","sen"],         k:0, short:true},
+  {w:"stellen",   syl:["stel","len"],        k:0, short:true},
+  {w:"Tafel",     syl:["Ta","fel"],          k:0, short:false},
+  {w:"treffen",   syl:["tref","fen"],        k:0, short:true},
+  {w:"verbrennen",syl:["ver","bren","nen"],  k:1, short:true},
+  {w:"schwimmen", syl:["schwim","men"],      k:0, short:true},
+  {w:"Igel",      syl:["I","gel"],           k:0, short:false},
+  {w:"gefallen",  syl:["ge","fal","len"],    k:1, short:true},
+  {w:"Wettlauf",  syl:["Wett","lauf"],       k:0, short:true},
+  {w:"Kennwort",  syl:["Kenn","wort"],       k:0, short:true}
+];
+const ROUNDS = [[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14]];
+const arcs = (w, mark) => w.syl.map((s,i)=>{
+  if(mark && i===w.k){ s = s.replace(/[aeiouäöü]/i, m=>`<span class="vow">${m}</span>`); return `<span class="s key">${s}</span>`; }
+  return `<span class="s">${s}</span>`;
+}).join("");
+const chip = w => w.w.replace(/(ff|ll|mm|nn|ss|tt)/, "<i>$1</i>");
+
+/* ================= START ================= */
+function start(){
+  screen.innerHTML = `
+    <h2>Wörter-Forscher 🕵️</h2>
+    <p>Mann oder Man? 🤔<br>Am Wortende hört man es nicht.</p>
+    <p>Finde heraus, wie du es trotzdem weißt!</p>
+    <button class="primary" id="go">Los geht's 🚀</button>`;
+  $("#go").onclick = () => s1(0);
+}
+
+/* ================= 1: Silben-Puzzle ================= */
+function s1(r){
+  if(r >= ROUNDS.length) return s2(0);
+  const ids = ROUNDS[r];
+  const rights = shuffle(ids.slice());
+  screen.innerHTML = `
+    <h2>1 · Silben-Puzzle 🧩</h2>
+    <p>Welche Teile passen zusammen?</p>
+    <div class="puzzle">
+      ${ids.map((id,j)=>`<button class="pl" data-l="${id}">${WORDS[id].syl.slice(0,-1).join(" ")}</button>
+        <button class="pr" data-r="${rights[j]}">${WORDS[rights[j]].syl.slice(-1)[0]}</button>`).join("")}
+    </div>
+    <div class="done-row" id="done"></div>
+    <div class="feedback" id="fb"></div><div id="nx"></div>
+    ${bar(0)}`;
+  let sel = null, n = 0;
+  const fb = $("#fb");
+  screen.querySelectorAll(".pl").forEach(b => b.onclick = () => {
+    screen.querySelectorAll(".pl").forEach(x=>x.classList.remove("sel"));
+    sel = b; b.classList.add("sel"); fb.className = "feedback";
+  });
+  screen.querySelectorAll(".pr").forEach(b => b.onclick = () => {
+    if(!sel){ fb.className="feedback hm"; fb.textContent="👈 Erst links tippen."; return; }
+    const w = WORDS[sel.dataset.l];
+    if(b.textContent === w.syl.slice(-1)[0]){
+      sel.classList.add("right"); b.classList.add("right"); sel.disabled = b.disabled = true; sel = null;
+      $("#done").insertAdjacentHTML("beforeend", `<span class="w">${arcs(w)}</span>`);
+      speak(w.syl.join(" - "));
+      if(++n === ids.length) nextBtn($("#nx"), "Weiter ➜", ()=>s1(r+1));
+    } else {
+      b.classList.add("wrong"); setTimeout(()=>b.classList.remove("wrong"),500);
+      fb.className="feedback no"; fb.textContent="🤔 Sprich es laut. Passt das?";
+    }
+  });
+}
+
+/* ================= 2: Vokal abhören ================= */
+function s2(i){
+  if(i === 0){
+    screen.innerHTML = `
+      <h2>2 · Vokal abhören 👂</h2>
+      <p>Hör auf den <span class="vow" style="font-weight:700">blauen</span> Vokal.</p>
+      <p>⚡ kurz – wie ein Blitz<br>🐌 lang – wie eine Schnecke</p>
+      <button class="primary" id="go">Start</button>${bar(1)}`;
+    $("#go").onclick = () => s2task(0);
+    return;
+  }
+}
+let basketHTML = {S:"",L:""};
+function s2task(i){
+  if(i === 0) basketHTML = {S:"",L:""};
+  if(i >= WORDS.length) return s2Question();
+  const w = WORDS[i];
+  screen.innerHTML = `
+    <h2>2 · Vokal abhören 👂</h2>
+    <div class="big">${arcs(w,true)}</div>
+    ${sayBtn(w.syl.join(" - "))}
+    <div id="ch"></div>
+    <div class="baskets">
+      <div class="basket"><h3>⚡ kurz</h3>${basketHTML.S}</div>
+      <div class="basket"><h3>🐌 lang</h3>${basketHTML.L}</div>
+    </div>
+    <div class="q">${i+1} / ${WORDS.length}</div>${bar(1)}`;
+  choice($("#ch"), [
+    {t:"⚡ kurz", ok:w.short, msg:"", },
+    {t:"🐌 lang", ok:!w.short, msg:""}
+  ].map(o=>({...o, msg: o.ok ? "" : "Hör noch einmal genau hin."})), () => {
+    basketHTML[w.short?"S":"L"] += `<span class="chip">${chip(w)}</span>`;
+    setTimeout(()=>s2task(i+1), 600);
+  });
+}
+function s2Question(){
+  screen.innerHTML = `
+    <h2>2 · Was fällt dir auf? 🔎</h2>
+    <div class="baskets reveal" id="bk">
+      <div class="basket"><h3>⚡ kurz</h3>${basketHTML.S}</div>
+      <div class="basket"><h3>🐌 lang</h3>${basketHTML.L}</div>
+    </div>
+    <p style="margin-top:16px">Schau, was <b>nach dem kurzen Vokal</b> kommt.</p>
+    <div id="c"></div><div id="nx"></div>${bar(1)}`;
+  screen.querySelector("#bk").classList.remove("reveal");
+  choice($("#c"), [
+    {t:"zwei gleiche Mitlaute", ok:true, msg:"Genau! Kurzer Vokal ⚡ ➜ <b>ff, nn, ss, ll, mm, tt</b>"},
+    {t:"ein Mitlaut", ok:false, msg:"Schau genau: hoffen, Männer, lassen …"}
+  ], () => { $("#bk").classList.add("reveal"); nextBtn($("#nx"), "Weiter ➜", s3Intro); });
+}
+
+/* ================= 3: Verlängern ================= */
+const LONG = [
+  {pre:"er ho", post:"t", say:"er hofft", fam:"hoffen", opts:["hoffen","Hof"], one:"f", two:"ff"},
+  {pre:"er scha", post:"t", say:"er schafft", fam:"schaffen", opts:["Schaf","schaffen"], one:"f", two:"ff"},
+  {pre:"der Ma", post:"", say:"der Mann", fam:"Männer", opts:["Männer","malen"], one:"n", two:"nn"},
+  {pre:"La", post:" das!", say:"Lass das!", fam:"lassen", opts:["lesen","lassen"], one:"s", two:"ss"},
+  {pre:"er ste", post:"t", say:"er stellt", fam:"stellen", opts:["stellen","stehen"], one:"l", two:"ll"},
+  {pre:"der Tre", post:"punkt", say:"der Treffpunkt", fam:"treffen", opts:["Treppe","treffen"], one:"f", two:"ff"},
+  {pre:"es verbre", post:"t", say:"es verbrennt", fam:"verbrennen", opts:["verbrennen","bringen"], one:"n", two:"nn"},
+  {pre:"er schwi", post:"t", say:"er schwimmt", fam:"schwimmen", opts:["Schwein","schwimmen"], one:"m", two:"mm"},
+  {pre:"es gefä", post:"t", say:"es gefällt", fam:"gefallen", opts:["gefallen","Gefahr"], one:"l", two:"ll"},
+  {pre:"der We", post:"lauf", say:"der Wettlauf", fam:"wetten", opts:["wetten","Wege"], one:"t", two:"tt"},
+  {pre:"das Ke", post:"wort", say:"das Kennwort", fam:"kennen", opts:["Kino","kennen"], one:"n", two:"nn"}
+];
+function s3Intro(){
+  screen.innerHTML = `
+    <h2>3 · Verlängern 🔍</h2>
+    <div class="big">der Ma<span class="gap">?</span></div>
+    ${sayBtn("der Mann")}
+    <p class="center">n oder nn? Was hilft?</p>
+    <div id="c"></div><div id="nx"></div>${bar(2)}`;
+  choice($("#c"), [
+    {t:"Raten", ok:false, msg:"Raten ist unsicher."},
+    {t:"Wort verlängern: die Männer", ok:true, msg:"Genau! In <b>Män|ner</b> hörst du den kurzen Vokal ⚡ ➜ <b>nn</b>"}
+  ], () => nextBtn($("#nx"), "Üben ➜", ()=>s3(0)), true);
+}
+function s3(i){
+  if(i >= LONG.length) return s3How();
+  const t = LONG[i];
+  screen.innerHTML = `
+    <h2>3 · Verlängern 🔍</h2>
+    <div class="big">${t.pre}<span class="gap" id="gap">?</span>${t.post}</div>
+    ${sayBtn(t.say)}
+    <p class="center">Verlängere:</p>
+    <div id="c1"></div><div id="c2"></div><div id="nx"></div>
+    <div class="q">${i+1} / ${LONG.length}</div>${bar(2)}`;
+  choice($("#c1"), t.opts.map(o=>({t:o, ok:o===t.fam, msg: o===t.fam ? "" : `<b>${o}</b> passt nicht.`})), () => {
+    $("#c2").innerHTML = `${sayBtn(t.fam)}<p class="center">Vokal kurz ⚡ – also:</p><div id="c2b"></div>`;
+    choice($("#c2b"), [
+      {t:t.one, ok:false, msg:`Sprich <b>${t.fam}</b>: Der Vokal ist kurz ⚡`},
+      {t:t.two, ok:true, msg:""}
+    ], () => { $("#gap").textContent = t.two; nextBtn($("#nx"), "Weiter ➜", ()=>s3(i+1)); });
+  });
+}
+function s3How(){
+  const ex = [["er hofft ➜ hoffen",0],["der Mann ➜ die Männer",1],["Wett|lauf ➜ wetten",2]];
+  const opts = k => [
+    {t:"Verb ➜ Grundform", ok:k===0},
+    {t:"Nomen ➜ Mehrzahl", ok:k===1},
+    {t:"Wort zerlegen", ok:k===2}
+  ];
+  function step(j){
+    if(j >= ex.length) return s4();
+    screen.innerHTML = `
+      <h2>3 · Wie hast du verlängert? 🧩</h2>
+      <div class="big" style="font-size:2.2rem">${ex[j][0]}</div>
+      <div id="c"></div><div id="nx"></div>${bar(2)}`;
+    choice($("#c"), opts(ex[j][1]), () => nextBtn($("#nx"), "Weiter ➜", ()=>step(j+1)), true);
+  }
+  step(0);
+}
+
+/* ================= 4: Merkheft ================= */
+const SLOTS = [
+  {opts:["verlängere","verkürze"], ok:"verlängere"},
+  {opts:["Silben","Buchstaben"], ok:"Silben"},
+  {opts:["kurz","lang"], ok:"kurz"},
+  {opts:["einen","zwei gleiche"], ok:"zwei gleiche"}
+];
+function ruleHTML(f){
+  const s = i => `<span class="slot ${f===i?'cur':''}">${i<f?SLOTS[i].ok:'?'}</span>`;
+  return `<div class="rule">1. Ich ${s(0)} das Wort.<br>2. Ich schwinge die ${s(1)}.<br>3. Ist der Vokal ${s(2)},<br>&nbsp;&nbsp;&nbsp;&nbsp;schreibe ich ${s(3)} Mitlaute.</div>`;
+}
+function s4(){
+  screen.innerHTML = `<h2>4 · Deine Regel ✍️</h2><div id="r"></div><div id="c"></div>${bar(3)}`;
+  slot(0);
+}
+function slot(i){
+  $("#r").innerHTML = ruleHTML(i);
+  if(i >= SLOTS.length) return setTimeout(finish, 600);
+  choice($("#c"), SLOTS[i].opts.map(o=>({t:o, ok:o===SLOTS[i].ok})), () => setTimeout(()=>slot(i+1), 500));
+}
+const LERN = ["hoffen","schaffen","Männer","lassen","stellen","treffen","verbrennen","schwimmen","gefallen","Wettlauf","Kennwort"];
+const HEFT = `Doppelkonsonanten am Wortende – Verlängern
+Am Wortende höre ich nicht, ob ich einen oder zwei Mitlaute schreibe.
+1. Ich verlängere das Wort: er hofft ➜ hoffen
+   Verb ➜ Grundform | Nomen ➜ Mehrzahl | zusammengesetztes Wort ➜ zerlegen
+2. Ich schwinge die Silben: hof|fen
+3. Ist der Vokal kurz, schreibe ich zwei gleiche Mitlaute: ff, ll, mm, nn, ss, tt
+Lernwörter: ${LERN.join(", ")}`;
+function finish(){
+  screen.innerHTML = `
+    <h2 class="center">Geschafft! 🏆</h2>
+    <p class="center">Schreib das in dein Merkheft:</p>
+    <div class="heft">
+      <h3>Doppelkonsonanten am Wortende</h3>
+      <p>Am Wortende höre ich es nicht. Darum:</p>
+      <ol>
+        <li>Ich <b>verlängere</b> das Wort: er ho<b>ff</b>t ➜ ho<b>ff</b>en</li>
+        <li>Ich schwinge die <b>Silben</b>: hof | fen</li>
+        <li>Vokal <b>kurz</b> ⚡ ➜ <b>zwei gleiche</b> Mitlaute</li>
+      </ol>
+      <p>🏃 Verb ➜ Grundform &nbsp; 📚 Nomen ➜ Mehrzahl &nbsp; 🧩 zerlegen</p>
+      <p style="margin-top:36px"><b style="color:var(--a)">Lernwörter:</b></p>
+      <div class="words">${LERN.map(w=>`<span>${w}</span>`).join("")}</div>
+    </div>
+    <div class="opts" style="margin-top:20px">
+      <button id="copy">📋 Kopieren</button>
+      <button id="again">🔄 Nochmal</button>
+    </div>
+    <div class="feedback" id="fb"></div>`;
+  $("#again").onclick = start;
+  $("#copy").onclick = async () => {
+    const fb = $("#fb");
+    try{ await navigator.clipboard.writeText(HEFT); fb.className="feedback ok"; fb.textContent="✅ Kopiert!"; }
+    catch(e){ fb.className="feedback hm"; fb.textContent="Kopieren geht hier nicht – bitte abschreiben."; }
+  };
+}
+
+start();
+}
+</script>
+</body>
+</html>
