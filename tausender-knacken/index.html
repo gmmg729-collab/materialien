@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tausender knacken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE everyday learning for children: friendly, calm, one thing at a time
+   IDEA the classroom Stellenwerttafel (place-value chart) with its blue/red/green columns
+   PICTURE the live Stellenwerttafel: start, minus, result; changed digits light up
+   COLOUR sunny yellow band, white ground, E blue, Z red, H green, orange for "changed"
+   TYPE Fredoka for numbers and titles + Nunito for text
+   LAYOUT one centred column: task, chart, answer; tips and explanations appear below only on demand */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131827);--ink:light-dark(#1b2133,#f2f4fa);--soft:light-dark(#5b6378,#aab2c8);--band:light-dark(#ffd43b,#2b3150);--card:light-dark(#f5f7fc,#1c2237);--line:light-dark(#dfe3ee,#323a58);--e:light-dark(#2563eb,#6b9bff);--z:light-dark(#dc2f2f,#ff7b73);--h:light-dark(#15924b,#4fd18a);--neu:#ff8a00;--ok:light-dark(#15924b,#4fd18a);--bad:light-dark(#c62828,#ff7b73)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);padding:14px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font:700 clamp(24px,4vw,32px)/1.05 Fredoka,sans-serif;margin:0;letter-spacing:-.01em;color:light-dark(#1b2133,#ffe27a)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:light-dark(#fff,#1c2237);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700}
+main{max-width:820px;margin:0 auto;padding:22px max(4vw,16px) 48px}
+.screen{display:none}
+.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}.pop{animation:none!important}}
+h2{font:600 clamp(22px,3.4vw,30px)/1.15 Fredoka,sans-serif;margin:0 0 12px}
+h3{font:600 18px/1.2 Fredoka,sans-serif;margin:18px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer;min-height:64px}
+.opt b{display:block;font:600 19px/1.2 Fredoka,sans-serif}
+.opt span{font-size:14px;color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:light-dark(#fff3c4,#2b3150)}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--e);outline-offset:2px}
+.opt.koenig b::before{content:"";display:inline-block;width:20px;height:14px;margin-right:6px;background:#f5b400;clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%)}
+.preview{margin:20px 0 8px;padding:14px 18px;border-radius:16px;background:var(--card);font-size:16px}
+.preview strong{font:600 24px Fredoka,sans-serif;white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.tip{background:light-dark(#fff3c4,#3a3520);color:var(--ink);border:2px solid #f5c400}
+.btn:disabled{opacity:.4;cursor:default}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--ok)}.dots i.c{background:var(--ink)}
+.stars{font:600 18px Fredoka,sans-serif;white-space:nowrap}
+.stars::before{content:"";display:inline-block;width:18px;height:18px;margin-right:4px;vertical-align:-2px;background:#f5b400;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.aufgabe{font:700 clamp(34px,7vw,60px)/1.1 Fredoka,sans-serif;text-align:center;margin:6px 0 4px;white-space:nowrap;letter-spacing:-.01em}
+.aufgabe .q{color:var(--neu)}
+.fokus{text-align:center;color:var(--soft);font-size:16px;margin:0 0 14px}
+.fokus b{color:var(--ink)}
+.tw{overflow-x:auto;display:flex;justify-content:center}
+table.tafel{border-collapse:separate;border-spacing:4px;font:600 clamp(22px,4.6vw,34px)/1 Fredoka,sans-serif;text-align:center}
+.tafel th{font:700 15px Nunito,sans-serif;padding:8px 2px;border-radius:10px 10px 4px 4px;width:clamp(38px,9vw,66px);position:relative}
+.tafel td{height:clamp(40px,8vw,56px);border-radius:8px;background:var(--card);font-variant-numeric:tabular-nums}
+.tafel td.s{background:none;width:26px;color:var(--soft)}
+.tafel .c0{--c:var(--e)}.tafel .c1{--c:var(--z)}.tafel .c2{--c:var(--h)}
+.tafel th{background:color-mix(in srgb,var(--c) 20%,var(--bg));color:var(--c)}
+.tafel td.k{color:var(--c);background:color-mix(in srgb,var(--c) 7%,var(--bg))}
+.tafel .grp{box-shadow:-5px 0 0 -1px var(--bg),-7px 0 0 -1px var(--soft)}
+.tafel th.f::after{content:"";position:absolute;left:50%;top:-12px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink)}
+.tafel td.f{outline:3px solid var(--c);outline-offset:-3px}
+.tafel tr.r td.k{border-top:3px solid var(--ink)}
+.tafel td.q{color:var(--soft)}
+.tafel td.n{background:var(--neu);color:#1b2133}
+.pop{animation:pop .4s ease}
+@keyframes pop{50%{transform:scale(1.18)}}
+.gruppen{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--soft);margin-top:4px;flex-wrap:wrap}
+.antwort{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.antwort input{font:600 28px Fredoka,sans-serif;width:min(260px,100%);padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+.msg{min-height:28px;text-align:center;font-weight:800;margin-top:12px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.box{border-radius:16px;padding:14px 18px;margin-top:14px;background:var(--card);border:2px solid var(--line)}
+.box.tipbox{background:light-dark(#fffaf0,#22223a);border-color:#f5c400}
+.box ol{margin:0;padding-left:1.3em}
+.box li{margin:6px 0}
+.box li:last-child{font-weight:800}
+.merke{background:light-dark(#fff3c4,#2b3150);border:0}
+.merke b{font-family:Fredoka,sans-serif;font-weight:600}
+.change{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.change span{border-radius:10px;padding:4px 10px;font-weight:800;white-space:nowrap;background:var(--bg);border:2px solid var(--line)}
+.change span.n{border-color:var(--neu)}
+.step{font-size:19px;min-height:84px}
+.center{text-align:center}
+.big{font:700 clamp(48px,10vw,80px)/1 Fredoka,sans-serif;margin:10px 0}
+@media(max-width:600px){body{font-size:16px}.tafel th{font-size:13px}.step{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tausender knacken</h1>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+
+<section class="screen on" id="s-start">
+  <h2>Was möchtest du üben?</h2>
+  <h3>1. Zahlenraum</h3>
+  <div class="opts" data-key="raum">
+    <button class="opt" data-v="zt"><b>bis 100.000</b><span>z. B. 47.000</span></button>
+    <button class="opt" data-v="ht"><b>bis 1 Million</b><span>z. B. 470.000</span></button>
+    <button class="opt" data-v="mi"><b>Millionen</b><span>z. B. 4.700.000</span></button>
+  </div>
+  <h3>2. Was wird abgezogen?</h3>
+  <div class="opts" data-key="kat">
+    <button class="opt" data-v="h"><b>Hunderter</b><span>z. B. − 300</span></button>
+    <button class="opt" data-v="z"><b>Zehner</b><span>z. B. − 40</span></button>
+    <button class="opt" data-v="e"><b>Einer</b><span>z. B. − 7</span></button>
+    <button class="opt koenig" data-v="k"><b>Königsdisziplin</b><span>alles: z. B. − 347</span></button>
+  </div>
+  <h3>3. Schwierigkeit</h3>
+  <div class="opts" data-key="stufe">
+    <button class="opt" data-v="leicht"><b>Einfach</b><span>z. B. 473.000</span></button>
+    <button class="opt" data-v="schwer"><b>Knifflig</b><span>z. B. 470.000 oder 400.000</span></button>
+    <button class="opt" data-v="mix"><b>Gemischt</b><span>beides</span></button>
+  </div>
+  <div class="preview">So sieht eine Aufgabe aus: <strong id="pv"></strong></div>
+  <div class="row">
+    <button class="btn" id="goLearn">Erst erklären lassen</button>
+    <button class="btn alt" id="goTask">Direkt üben</button>
+  </div>
+</section>
+
+<section class="screen" id="s-learn">
+  <h2 id="lTitle">So geht's</h2>
+  <div class="box merke" id="lMerke"></div>
+  <p class="aufgabe" id="lTask"></p>
+  <div class="tw" id="lTafel"></div>
+  <div class="gruppen"><span>H = Hunderter · Z = Zehner · E = Einer</span><span>T = Tausender · ZT = Zehntausender · HT = Hunderttausender · M = Millionen</span></div>
+  <div class="box step" id="lStep"></div>
+  <div class="row">
+    <button class="btn alt" id="lBack">Zurück</button>
+    <button class="btn" id="lNext">Weiter</button>
+  </div>
+</section>
+
+<section class="screen" id="s-task">
+  <div class="top"><div class="dots" id="dots"></div><div class="stars" id="stars">0</div></div>
+  <p class="aufgabe" id="tTask"></p>
+  <p class="fokus" id="tFokus"></p>
+  <div class="tw" id="tTafel"></div>
+  <form class="antwort" id="form" autocomplete="off">
+    <input id="ans" inputmode="numeric" placeholder="Ergebnis" aria-label="Dein Ergebnis">
+    <button class="btn" id="check">Prüfen</button>
+  </form>
+  <div class="msg" id="msg" role="status"></div>
+  <div class="row" style="justify-content:center">
+    <button class="btn tip" id="tipBtn">Tipp</button>
+    <button class="btn" id="nextBtn" hidden>Nächste Aufgabe</button>
+  </div>
+  <div class="box tipbox" id="tips" hidden><ol id="tipList"></ol></div>
+  <div class="box" id="changes" hidden></div>
+</section>
+
+<section class="screen" id="s-end">
+  <div class="center">
+    <h2>Geschafft!</h2>
+    <p class="big" id="eStars"></p>
+    <p id="eText"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="again">Noch eine Runde</button>
+      <button class="btn alt" id="toStart">Andere Aufgaben wählen</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+{
+const COLS=['E','Z','H','T','ZT','HT','M'];
+const LONG=['Einer','Zehner','Hunderter','Tausender','Zehntausender','Hunderttausender','Millionen'];
+const RAUM={zt:{n:5,min:11,max:99,name:'bis 100.000'},ht:{n:6,min:101,max:999,name:'bis 1 Million'},mi:{n:7,min:1001,max:9999,name:'Millionen'}};
+const KAT={
+  h:{name:'minus Hunderter',fok:[2],fokTxt:'die <b>Hunderter</b> – und auf die <b>Tausender</b>',
+     merke:'<b>Merke:</b> Bei H, Z und E stehen Nullen. Darum tauschst du <b>1 Tausender</b> in <b>10 Hunderter</b>. Die Tausender werden 1 weniger. Hunderter: 10 minus die Zahl. Z und E bleiben 0.'},
+  z:{name:'minus Zehner',fok:[1],fokTxt:'die <b>Zehner</b> – und auf die <b>Tausender</b>',
+     merke:'<b>Merke:</b> Du tauschst <b>1 Tausender</b> in <b>9 Hunderter und 10 Zehner</b>. Die Tausender werden 1 weniger, die Hunderter werden <b>9</b>. Zehner: 10 minus die Zahl. E bleibt 0.'},
+  e:{name:'minus Einer',fok:[0],fokTxt:'die <b>Einer</b> – und auf die <b>Tausender</b>',
+     merke:'<b>Merke:</b> Du tauschst <b>1 Tausender</b> in <b>9 H, 9 Z und 10 E</b>. Die Tausender werden 1 weniger, H und Z werden <b>9</b>. Einer: 10 minus die Zahl.'},
+  k:{name:'Königsdisziplin',fok:[0,1,2],fokTxt:'<b>H, Z und E</b> – und auf die <b>Tausender</b>',
+     merke:'<b>Merke:</b> Du tauschst <b>1 Tausender</b> in <b>9 H, 9 Z und 10 E</b>. Die Tausender werden 1 weniger. Dann: H = 9 minus, Z = 9 minus, E = 10 minus.'}
+};
+const ROUND=10;
+const S={raum:'ht',kat:'h',stufe:'mix',list:[],i:0,stars:0,tries:0,tips:0,done:false,shown:false,lStep:0,ex:null};
+try{const m=JSON.parse(localStorage.getItem('tk-set')||'{}');for(const k of ['raum','kat','stufe'])if(m[k])S[k]=m[k]}catch(e){}
+const $=id=>document.getElementById(id);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+function genK(stufe){
+  const R=RAUM[S.raum];
+  let st=stufe==='mix'?(Math.random()<.5?'leicht':'schwer'):stufe;
+  for(let g=0;g<300;g++){
+    let k=rnd(R.min,R.max);
+    if(st==='leicht'){if(k%10!==0)return k;continue}
+    const p=Math.random(),m=p<.6?10:(p<.9?100:1000);
+    k=Math.floor(k/m)*m;
+    if(k>=R.min)return k;
+  }
+  return R.min+9-(R.min%10);
+}
+function genS(){
+  const d=()=>rnd(1,9);
+  return S.kat==='h'?d()*100:S.kat==='z'?d()*10:S.kat==='e'?d():d()*100+d()*10+d();
+}
+function makeTask(stufe){const k=genK(stufe||S.stufe),a=k*1000,s=genS();return{k,a,s,r:a-s,rest:1000-s}}
+const dig=(n,c)=>String(n).padStart(c,' ').split('');
+
+/* Stellenwerttafel: res = 'hidden' | 'thousands' | 'full' */
+function tafel(t,res,anim){
+  const n=RAUM[S.raum].n,A=dig(t.a,n),B=dig(t.s,n),R=dig(t.r,n),fok=KAT[S.kat].fok;
+  const cls=p=>'c'+(p%3)+(p%3===2&&p<n-1?' grp':'')+(fok.includes(p)?' f':'');
+  let h='<table class="tafel"><tr><th class="s" style="background:none"></th>';
+  for(let j=0;j<n;j++){const p=n-1-j;h+=`<th class="${cls(p)}" title="${LONG[p]}">${COLS[p]}</th>`}
+  h+='</tr><tr><td class="s"></td>';
+  for(let j=0;j<n;j++){const p=n-1-j;h+=`<td class="k ${cls(p)}">${A[j].trim()}</td>`}
+  h+='</tr><tr><td class="s">−</td>';
+  for(let j=0;j<n;j++){const p=n-1-j;h+=`<td class="k ${cls(p)}">${B[j].trim()}</td>`}
+  h+='</tr><tr class="r"><td class="s">=</td>';
+  for(let j=0;j<n;j++){
+    const p=n-1-j,show=res==='full'||(res==='thousands'&&p>=3),ch=show&&R[j]!==A[j];
+    h+=`<td class="k ${cls(p)}${show?'':' q'}${ch?' n'+(anim?' pop':''):''}">${show?R[j].trim():'?'}</td>`;
+  }
+  return h+'</tr></table>';
+}
+
+function steps(t){
+  const h=Math.floor(t.s/100),z=Math.floor(t.s/10)%10,e=t.s%10,k=t.k,Td=k%10;
+  const kn=S.kat;
+  const s1={h:`Schau auf die <b>Hunderter</b>: Da steht 0. Von 0 Hundertern kannst du keine ${h} Hunderter wegnehmen.`,
+    z:`Schau auf die <b>Zehner</b>: Da steht 0. Von 0 Zehnern kannst du keine ${z} Zehner wegnehmen.`,
+    e:`Schau auf die <b>Einer</b>: Da steht 0. Von 0 Einern kannst du keine ${e} Einer wegnehmen.`,
+    k:`Schau auf <b>H, Z und E</b>: Dort stehen überall Nullen. Davon kannst du nichts wegnehmen.`}[kn];
+  let s2=`Darum tauschst du <b>1 Tausender</b>. In Tausendern gedacht: ${fmt(k)} T − 1 T = <b>${fmt(k-1)} T</b>.`;
+  s2+=Td===0?` <b>Achtung:</b> An der Tausenderstelle steht 0! Darum ändern sich auch Stellen weiter links: ${fmt(t.a)} wird <b>${fmt(t.a-1000)}</b>.`
+    :` Nur die Tausenderstelle ändert sich: ${Td} wird <b>${Td-1}</b>.`;
+  const s3={h:`1 Tausender = <b>10 Hunderter</b>. 10 H − ${h} H = <b>${10-h} H</b>. Das sind ${fmt(t.rest)}.`,
+    z:`1 Tausender = <b>9 H und 10 Z</b>. Die Hunderter werden 9. 10 Z − ${z} Z = <b>${10-z} Z</b>. Das sind ${fmt(t.rest)}.`,
+    e:`1 Tausender = <b>9 H, 9 Z und 10 E</b>. H und Z werden 9. 10 E − ${e} E = <b>${10-e} E</b>. Das sind ${fmt(t.rest)}.`,
+    k:`1 Tausender = <b>9 H, 9 Z und 10 E</b>. H: 9 − ${h} = <b>${9-h}</b>, Z: 9 − ${z} = <b>${9-z}</b>, E: 10 − ${e} = <b>${10-e}</b>. Das sind ${fmt(t.rest)}.`}[kn]
+    +` <span style="color:var(--soft)">Probe: ${fmt(t.s)} + ${fmt(t.rest)} = 1.000</span>`;
+  const s4=`Zusammen: ${fmt(t.a-1000)} + ${fmt(t.rest)} = <b>${fmt(t.r)}</b>`;
+  return[{t:s1,r:'hidden'},{t:s2,r:'thousands'},{t:s3,r:'full'},{t:s4,r:'full'}];
+}
+
+function changes(t){
+  const n=RAUM[S.raum].n,A=dig(t.a,n),R=dig(t.r,n);let ch='',same=[];
+  for(let j=0;j<n;j++){const p=n-1-j;
+    if(A[j]!==R[j])ch+=`<span class="n">${LONG[p]}: ${A[j]} → ${R[j]}</span>`;
+    else if(p<3)same.push(LONG[p]);}
+  return `<h3 style="margin-top:0">Das hat sich verändert</h3><div class="change">${ch}</div>`+
+    (same.length?`<p style="margin:6px 0 0">${same.join(' und ')} ${same.length>1?'bleiben':'bleibt'} 0.</p>`:'')+
+    `<p style="margin:6px 0 0;color:var(--soft)">Die Tausender sind 1 weniger geworden: ${fmt(t.k)} T → ${fmt(t.k-1)} T.</p>`;
+}
+
+function chips(){
+  $('chips').innerHTML=`<span class="chip">${RAUM[S.raum].name}</span><span class="chip">${KAT[S.kat].name}</span>`;
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function save(){try{localStorage.setItem('tk-set',JSON.stringify({raum:S.raum,kat:S.kat,stufe:S.stufe}))}catch(e){}}
+
+/* Start */
+function renderStart(){
+  document.querySelectorAll('.opts').forEach(g=>{
+    const key=g.dataset.key;
+    g.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[key]));
+  });
+  const t=makeTask();$('pv').textContent=`${fmt(t.a)} − ${fmt(t.s)}`;chips();
+}
+document.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',ev=>{
+  const b=ev.target.closest('.opt');if(!b)return;S[g.dataset.key]=b.dataset.v;save();renderStart();
+}));
+
+/* Learn */
+function startLearn(){
+  S.ex=makeTask(S.stufe==='leicht'?'leicht':'schwer');S.lStep=0;
+  $('lTitle').textContent='So geht’s: '+KAT[S.kat].name;
+  $('lMerke').innerHTML=KAT[S.kat].merke;
+  $('lTask').innerHTML=`${fmt(S.ex.a)} − ${fmt(S.ex.s)} = <span class="q">?</span>`;
+  renderLearn();show('s-learn');
+}
+function renderLearn(){
+  const st=steps(S.ex),i=S.lStep;
+  $('lStep').innerHTML=`<b style="font-family:Fredoka">Schritt ${i+1} von ${st.length}</b><br>${st[i].t}`;
+  $('lTafel').innerHTML=tafel(S.ex,st[i].r,true);
+  if(i===st.length-1)$('lTask').innerHTML=`${fmt(S.ex.a)} − ${fmt(S.ex.s)} = <span class="q">${fmt(S.ex.r)}</span>`;
+  else $('lTask').innerHTML=`${fmt(S.ex.a)} − ${fmt(S.ex.s)} = <span class="q">?</span>`;
+  $('lBack').disabled=i===0;
+  $('lNext').textContent=i===st.length-1?'Jetzt selbst üben':'Weiter';
+}
+$('lBack').onclick=()=>{if(S.lStep>0){S.lStep--;renderLearn()}};
+$('lNext').onclick=()=>{if(S.lStep<3){S.lStep++;renderLearn()}else startRound()};
+
+/* Round */
+function startRound(){
+  S.list=[];const seen=new Set();
+  while(S.list.length<ROUND){const t=makeTask(),key=t.a+'-'+t.s;if(seen.has(key)&&seen.size<50)continue;seen.add(key);S.list.push(t)}
+  S.i=0;S.stars=0;chips();loadTask();show('s-task');
+}
+function loadTask(){
+  const t=S.list[S.i];S.tries=0;S.tips=0;S.done=false;S.shown=false;
+  $('tTask').innerHTML=`${fmt(t.a)} − ${fmt(t.s)} = <span class="q">?</span>`;
+  $('tFokus').innerHTML='Achte auf '+KAT[S.kat].fokTxt+'.';
+  $('tTafel').innerHTML=tafel(t,'hidden');
+  $('ans').value='';$('ans').disabled=false;$('check').disabled=false;
+  $('msg').textContent='';$('msg').className='msg';
+  $('tips').hidden=true;$('tipList').innerHTML='';$('changes').hidden=true;
+  $('tipBtn').hidden=false;$('tipBtn').disabled=false;$('tipBtn').textContent='Tipp';$('nextBtn').hidden=true;
+  $('dots').innerHTML=S.list.map((_,j)=>`<i class="${j<S.i?'d':j===S.i?'c':''}"></i>`).join('');
+  $('stars').textContent=S.stars;
+  $('ans').focus({preventScroll:true});
+}
+function addTip(){
+  const t=S.list[S.i],st=steps(t);if(S.tips>=3)return;
+  const s=st[S.tips];S.tips++;
+  $('tips').hidden=false;$('tipList').insertAdjacentHTML('beforeend',`<li>${s.t}</li>`);
+  $('tTafel').innerHTML=tafel(t,s.r==='full'?'hidden':s.r,true);
+  if(S.tips>=3){$('tipBtn').disabled=true;$('tipBtn').textContent='Alle Tipps gezeigt'}
+  else $('tipBtn').textContent=`Noch ein Tipp (${S.tips}/3)`;
+}
+$('tipBtn').onclick=addTip;
+$('ans').addEventListener('input',()=>{const d=$('ans').value.replace(/\D/g,'').slice(0,8);$('ans').value=d?fmt(Number(d)):''});
+function finish(ok){
+  const t=S.list[S.i];S.done=true;
+  $('tTask').innerHTML=`${fmt(t.a)} − ${fmt(t.s)} = <span class="q">${fmt(t.r)}</span>`;
+  $('tTafel').innerHTML=tafel(t,'full',true);
+  $('ans').disabled=true;$('check').disabled=true;$('tipBtn').hidden=true;
+  if(!ok){$('tips').hidden=false;$('tipList').innerHTML=steps(t).map(s=>`<li>${s.t}</li>`).join('')}
+  $('changes').innerHTML=changes(t);$('changes').hidden=false;
+  $('nextBtn').hidden=false;$('nextBtn').textContent=S.i===ROUND-1?'Zum Ergebnis':'Nächste Aufgabe';
+  $('stars').textContent=S.stars;$('nextBtn').focus({preventScroll:true});
+}
+$('form').addEventListener('submit',ev=>{
+  ev.preventDefault();if(S.done)return;
+  const t=S.list[S.i],v=Number($('ans').value.replace(/\D/g,''));
+  if(!$('ans').value){$('msg').className='msg bad';$('msg').textContent='Schreib zuerst dein Ergebnis hinein.';return}
+  if(v===t.r){
+    const got=S.tries===0&&S.tips===0?2:1;S.stars+=got;
+    $('msg').className='msg ok';$('msg').textContent=got===2?'Super! Richtig – ohne Hilfe! (+2 Sterne)':'Richtig! (+1 Stern)';
+    finish(true);return;
+  }
+  S.tries++;
+  let hint='Noch nicht ganz.';
+  if(v===t.a-t.s+1000||v===t.a+t.rest)hint='Fast! Hast du daran gedacht, 1 Tausender zu tauschen? Die Tausender werden 1 weniger.';
+  else if(v===t.a-1000+t.s)hint='Schau nochmal hinten: 1.000 − '+fmt(t.s)+' ist nicht '+fmt(t.s)+'.';
+  else if(v%1000===t.rest)hint='Die letzten drei Stellen (H, Z, E) stimmen! Prüfe noch die Tausender.';
+  else if(Math.floor(v/1000)===t.k-1)hint='Die Tausender stimmen! Prüfe noch H, Z und E.';
+  $('msg').className='msg bad';
+  if(S.tries>=3){$('msg').textContent='Schau dir den Lösungsweg an. Beim nächsten Mal klappt es!';S.shown=true;finish(false);return}
+  $('msg').textContent=hint;
+  if(S.tips<S.tries)addTip();
+});
+$('nextBtn').onclick=()=>{if(S.i<ROUND-1){S.i++;loadTask()}else endRound()};
+function endRound(){
+  $('eStars').textContent=`${S.stars} / ${ROUND*2}`;
+  const q=S.stars/(ROUND*2);
+  $('eText').textContent=q>=.9?'Wow, du bist ein Tausender-Profi!':q>=.6?'Sehr gut gemacht! Noch eine Runde, dann sitzt es.':'Gut geübt! Schau dir die Erklärung noch einmal an und probier es nochmal.';
+  show('s-end');
+}
+$('again').onclick=startRound;
+$('toStart').onclick=()=>{renderStart();show('s-start')};
+$('goLearn').onclick=startLearn;
+$('goTask').onclick=startRound;
+$('chips').onclick=()=>{renderStart();show('s-start')};
+renderStart();
+}
+</script>
+</body>
+</html>
