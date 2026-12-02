@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balous Europa-Forscher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE everyday learning for children: an expedition, calm and clear, one task per screen
+   IDEA a researcher's mission card next to the Europe puzzle; letters fill a treasure word
+   PICTURE the solution-word slots and the 16 state buttons as country pieces
+   COLOUR forest green band, white ground, warm wood for pieces, honey yellow accent
+   TYPE Fredoka for titles + Nunito for text
+   LAYOUT one centred column: word slots, mission, answer area; tips only on demand */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121a16);--ink:light-dark(#1c2620,#eef4ef);--soft:light-dark(#5a6a60,#a7b8ad);--band:light-dark(#1f6b45,#173a2a);--bandink:#ffffff;--card:light-dark(#f3f7f4,#1b2620);--line:light-dark(#d7e2da,#2f4237);--wood:light-dark(#f2dcb6,#4a3a24);--woodd:light-dark(#c99a5a,#a57b45);--honey:#f5b400;--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#c62828,#ff7b73)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:var(--bandink);padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header .t{display:flex;align-items:center;gap:10px}
+header h1{font:700 clamp(22px,4vw,30px)/1.05 Fredoka,sans-serif;margin:0}
+header svg{width:44px;height:44px;flex:none}
+main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+.screen{display:none}
+.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.screen.on,.pop{animation:none!important}}
+h2{font:600 clamp(22px,3.6vw,32px)/1.15 Fredoka,sans-serif;margin:0 0 10px}
+h3{font:600 18px/1.2 Fredoka,sans-serif;margin:0 0 6px}
+.wort{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}
+.wort span{width:clamp(30px,7vw,46px);height:clamp(38px,8.5vw,54px);border-radius:10px;border:3px dashed var(--line);display:grid;place-items:center;font:700 clamp(20px,4.5vw,30px) Fredoka,sans-serif}
+.wort span.on{border:3px solid var(--honey);background:light-dark(#fff4cc,#3a3214)}
+.pop{animation:pop .5s ease}
+@keyframes pop{50%{transform:scale(1.25)}}
+.nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.nav button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Fredoka,sans-serif;cursor:pointer}
+.nav button.d{background:var(--ok);border-color:var(--ok);color:#fff}
+.nav button.c{border:3px solid var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:clamp(16px,3vw,26px);border:2px solid var(--line)}
+.kicker{font:600 15px Fredoka,sans-serif;color:var(--soft);margin:0 0 2px}
+.auftrag{background:var(--wood);border-radius:14px;padding:12px 16px;margin:10px 0 14px;border-left:6px solid var(--woodd)}
+.auftrag b{font-family:Fredoka,sans-serif;font-weight:600}
+.frage{font:600 clamp(19px,2.6vw,23px)/1.3 Fredoka,sans-serif;margin:0 0 12px}
+.laender{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.land{border:2px solid var(--woodd);background:var(--wood);color:var(--ink);border-radius:12px;padding:10px 10px;min-height:48px;font:700 15px/1.2 Nunito,sans-serif;cursor:pointer;text-align:left;hyphens:auto}
+.land[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.land.r{outline:3px solid var(--ok);outline-offset:1px}
+.land.f{outline:3px dashed var(--bad);outline-offset:1px}
+.land:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.schreib{padding:12px 14px;margin:0 0 12px;border-radius:12px;border:2px dashed var(--woodd);font-weight:700}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.kid{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);border:2px solid var(--line);cursor:pointer;min-height:44px}
+.kid input{width:24px;height:24px;flex:none;accent-color:var(--band)}
+.kid:has(input:checked){border-color:var(--ok)}
+.tipper{font-weight:500}
+.namen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.namen input{font:700 17px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.schreib.ok{border-style:solid;border-color:var(--ok)}
+.gesperrt{opacity:.4;pointer-events:none}
+.zahl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.zahl input,.final input{font:600 28px Fredoka,sans-serif;width:140px;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.final input{width:min(340px,100%);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--band);color:#fff}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.tip{background:light-dark(#fff4cc,#3a3214);color:var(--ink);border:2px solid var(--honey)}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{min-height:26px;font-weight:800;margin-top:12px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.box{border-radius:14px;padding:12px 16px;margin-top:14px;border:2px solid var(--honey);background:light-dark(#fffaf0,#221f14)}
+.box ol{margin:0;padding-left:1.3em}.box li{margin:4px 0}
+.belohnung{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 16px;border-radius:14px;background:light-dark(#e8f6ec,#173a2a)}
+.belohnung .bu{font:700 40px/1 Fredoka,sans-serif;color:var(--honey);background:var(--band);width:64px;height:64px;border-radius:14px;display:grid;place-items:center;flex:none}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,15,.55)}
+.dlg{padding:20px}
+.dlg .laender{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));max-height:50vh;overflow:auto}
+.lex{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--wood);min-height:70px}
+.center{text-align:center}
+.intro p{max-width:62ch}
+.bear{width:min(220px,55vw);height:auto;display:block;margin:0 auto}
+.reset{background:none;border:0;color:var(--bandink);font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:8px}
+@media(max-width:600px){body{font-size:16px}.laender{grid-template-columns:repeat(2,minmax(0,1fr))}.land{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="26" r="15" fill="#8a5a2b"/><circle cx="76" cy="26" r="15" fill="#8a5a2b"/><circle cx="24" cy="26" r="7" fill="#d9a36a"/><circle cx="76" cy="26" r="7" fill="#d9a36a"/><circle cx="50" cy="56" r="38" fill="#a06a35"/><ellipse cx="50" cy="70" rx="18" ry="14" fill="#e8c495"/><ellipse cx="50" cy="62" rx="7" ry="5" fill="#2a1a0e"/><circle cx="36" cy="48" r="4.5" fill="#2a1a0e"/><circle cx="64" cy="48" r="4.5" fill="#2a1a0e"/><path d="M44 74q6 5 12 0" stroke="#2a1a0e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <h1>Balous Europa-Forscher</h1>
+  </div>
+  <div class="row" style="margin:0">
+    <button class="btn tip" id="lexBtn" style="min-height:40px;padding:8px 16px;font-size:16px">Länder-Tipp</button>
+    <button class="reset" id="resetBtn">Neu starten</button>
+  </div>
+</header>
+<main>
+  <div class="wort" id="wort" aria-label="Lösungswort"></div>
+
+  <section class="screen on" id="s-intro">
+    <div class="card intro">
+      <h2>Hallo, ihr Forscherinnen und Forscher!</h2>
+      <p>Balou hat ein Geheimwort versteckt. Für jeden gelösten Forscherauftrag bekommt ihr einen Buchstaben. Am Ende könnt ihr das Lösungswort lesen.</p>
+      <p><b>Ihr braucht:</b> die große Europa-Vorlage mit den Länderteilen, für jedes Kind ein eigenes Arbeitsblatt, das Kraut-und-Rüben-Heft und einen Stift.</p>
+      <p><b>Wichtig:</b> Ihr seid 4 Forscher. Bei jedem Auftrag schreibt <b>jedes Kind</b> die Antwort auf sein eigenes Arbeitsblatt. Erst wenn alle 4 abgehakt sind, könnt ihr prüfen. Wer am Computer tippt, wechselt bei jedem Auftrag.</p>
+      <h3 style="margin-top:14px">Wer ist in eurem Team?</h3>
+      <div class="namen" id="namen"></div>
+      <p>Wenn ihr ein Land nicht findet, drückt oben auf <b>Länder-Tipp</b>.</p>
+      <div class="row"><button class="btn" id="startBtn">Los geht's!</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-task">
+    <div class="nav" id="nav"></div>
+    <div class="card">
+      <p class="kicker" id="kicker"></p>
+      <h2 id="titel"></h2>
+      <div class="auftrag" id="auftrag"></div>
+      <p class="frage" id="frage"></p>
+      <div class="schreib" id="schreib"><div>Jedes Kind schreibt die Antwort auf sein Arbeitsblatt bei <b id="schreibNr"></b>. Hakt euren Namen ab, wenn ihr fertig seid:</div><div class="kids" id="kids"></div><div class="tipper">Am Computer tippt diesmal: <b id="tipper"></b></div></div>
+      <div id="eingabe"></div>
+      <div class="msg" id="msg" role="status"></div>
+      <div class="row">
+        <button class="btn" id="checkBtn">Prüfen</button>
+        <button class="btn tip" id="tipBtn">Tipp</button>
+        <button class="btn" id="nextBtn" hidden>Nächster Auftrag</button>
+      </div>
+      <div class="box" id="tips" hidden><ol id="tipList"></ol></div>
+      <div class="belohnung" id="lohn" hidden><div class="bu" id="lohnBu"></div><div id="lohnTxt"></div></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-final">
+    <div class="card center final">
+      <h2>Letzter Auftrag: das Lösungswort</h2>
+      <p>Ihr habt alle Buchstaben! Lest das Wort in den Kästchen auf eurem Arbeitsblatt. Es passt zu Balou, unserem Klassenbären. Jedes Kind schreibt es unten auf sein Arbeitsblatt. Dann tippt es hier ein.</p>
+      <form id="finalForm" autocomplete="off" class="row" style="justify-content:center">
+        <input id="finalIn" aria-label="Lösungswort" placeholder="Lösungswort">
+        <button class="btn">Prüfen</button>
+      </form>
+      <div class="msg" id="finalMsg" role="status"></div>
+      <div class="row" style="justify-content:center"><button class="btn tip" id="finalTip">Tipp</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-win">
+    <div class="card center">
+      <svg class="bear" viewBox="0 0 200 200" aria-hidden="true">
+        <ellipse cx="100" cy="188" rx="70" ry="8" fill="currentColor" opacity=".12"/>
+        <ellipse cx="100" cy="140" rx="54" ry="48" fill="#a06a35"/><ellipse cx="100" cy="148" rx="32" ry="30" fill="#e8c495"/>
+        <circle cx="60" cy="40" r="20" fill="#8a5a2b"/><circle cx="140" cy="40" r="20" fill="#8a5a2b"/><circle cx="60" cy="40" r="10" fill="#d9a36a"/><circle cx="140" cy="40" r="10" fill="#d9a36a"/>
+        <circle cx="100" cy="72" r="44" fill="#a06a35"/><ellipse cx="100" cy="88" rx="20" ry="16" fill="#e8c495"/><ellipse cx="100" cy="80" rx="8" ry="6" fill="#2a1a0e"/>
+        <path d="M80 60q5-6 10 0M110 60q5-6 10 0" stroke="#2a1a0e" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M90 92q10 9 20 0" stroke="#2a1a0e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M48 118q-22-30-6-48" stroke="#a06a35" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <path d="M152 118q22-30 6-48" stroke="#a06a35" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <rect x="80" y="130" width="40" height="36" rx="8" fill="#f5b400"/><rect x="76" y="124" width="48" height="10" rx="4" fill="#c98a00"/><path d="M84 134q4 10 0 16" stroke="#fff3c0" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h2 id="winTitle">Balou ist euer KLASSENBÄR!</h2>
+      <p>Und ihr seid echte Europa-Forscher. Alle Aufträge sind gelöst. Zeigt eurer Lehrkraft das Lösungswort.</p>
+      <div class="row" style="justify-content:center"><button class="btn alt" id="again">Nochmal von vorn</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="lex">
+  <div class="dlg">
+    <h2>Länder-Tipp</h2>
+    <p style="margin:0 0 10px">Tippe ein Land an. Dann erfährst du, wo es auf der Karte liegt.</p>
+    <div class="laender" id="lexList"></div>
+    <div class="lex" id="lexOut">Noch kein Land gewählt.</div>
+    <div class="row"><button class="btn" id="lexClose">Schließen</button></div>
+  </div>
+</dialog>
+
+<script>
+{
+const L={
+ BE:['Belgien','Kleines Land im Westen von Deutschland, zwischen Frankreich und den Niederlanden.'],
+ BY:['Belarus','Liegt im Osten, zwischen Polen und Russland. Man sagt auch Weißrussland.'],
+ BG:['Bulgarien','Liegt im Südosten Europas, am Schwarzen Meer.'],
+ DK:['Dänemark','Liegt direkt über Deutschland, im Norden. Es hat viele Inseln.'],
+ DE:['Deutschland','Liegt mitten in Europa. Hier wohnen wir!'],
+ EE:['Estland','Liegt oben im Osten an der Ostsee. Es ist das oberste von drei kleinen Ländern dort.'],
+ FI:['Finnland','Liegt ganz im Norden, rechts neben Schweden.'],
+ FR:['Frankreich','Großes Land im Westen von Deutschland. Es sieht fast aus wie ein Sechseck.'],
+ GR:['Griechenland','Liegt ganz im Südosten, mit vielen Inseln im Mittelmeer.'],
+ IE:['Irland','Eine Insel ganz im Westen, links neben Großbritannien.'],
+ IS:['Island','Eine große Insel ganz weit oben im Nordwesten, im Atlantik.'],
+ IT:['Italien','Liegt im Süden und sieht aus wie ein Stiefel!'],
+ HR:['Kroatien','Liegt im Süden am Meer. Es hat eine Form wie ein Halbmond.'],
+ LV:['Lettland','Liegt im Osten an der Ostsee. Es ist das mittlere von drei kleinen Ländern dort.'],
+ LT:['Litauen','Liegt im Osten an der Ostsee, direkt über Polen.'],
+ LU:['Luxemburg','Ein sehr kleines Land im Westen von Deutschland.'],
+ NL:['Niederlande','Liegt im Nordwesten von Deutschland, an der Nordsee.'],
+ NO:['Norwegen','Liegt ganz im Norden. Ein langes, schmales Land am Meer.'],
+ AT:['Österreich','Liegt direkt unter Deutschland, im Süden. Hier sind die Alpen.'],
+ PL:['Polen','Großes Land rechts neben Deutschland, im Osten.'],
+ PT:['Portugal','Liegt ganz im Südwesten, links neben Spanien.'],
+ RO:['Rumänien','Liegt im Südosten Europas, am Schwarzen Meer.'],
+ RU:['Russland','Das riesigste Land. Es liegt ganz im Osten.'],
+ SE:['Schweden','Liegt im Norden, zwischen Norwegen und Finnland.'],
+ CH:['Schweiz','Kleines Land im Süden von Deutschland, mit hohen Bergen.'],
+ RS:['Serbien','Liegt im Südosten, auf der Balkan-Halbinsel.'],
+ SK:['Slowakei','Kleines Land im Osten, unter Polen.'],
+ SI:['Slowenien','Kleines Land im Süden, direkt unter Österreich.'],
+ ES:['Spanien','Großes Land im Südwesten, unter Frankreich.'],
+ CZ:['Tschechien','Liegt im Osten von Deutschland, zwischen Deutschland und der Slowakei.'],
+ UA:['Ukraine','Großes Land im Osten, zwischen Polen und Russland – weiter unten als Belarus.'],
+ HU:['Ungarn','Liegt im Südosten, unter der Slowakei.'],
+ GB:['Vereinigtes Königreich','Große Insel im Nordwesten mit England, Schottland, Wales und Nordirland.']
+};
+const KEYS=Object.keys(L).sort((a,b)=>L[a][0].localeCompare(L[b][0],'de'));
+const WORD=['K','L','A','S','S','E','N','B','Ä','R'];
+const T=[
+ {titel:'Deutschland zeichnen',slot:4,typ:'zahl',l:9,
+  auftrag:'Sucht das Teil <b>Deutschland</b>. <b>Jedes Kind</b> legt es in sein <b>Kraut-und-Rüben-Heft</b> und zeichnet den Umriss nach. Legt es dann in die Mitte und legt alle Nachbarländer drumherum.',
+  frage:'Wie viele Nachbarländer hat Deutschland?',
+  tips:['Fahrt mit dem Finger einmal um Deutschland herum und zählt jedes Land.','Vergesst die ganz kleinen Länder nicht, zum Beispiel Luxemburg.','Es sind mehr als 8.']},
+ {titel:'Alle Nachbarn',slot:0,typ:'multi',l:['DK','PL','CZ','AT','CH','FR','LU','BE','NL'],
+  auftrag:'Lasst Deutschland und seine Nachbarländer liegen. Lest die Namen genau.',
+  frage:'Welche Länder sind Nachbarn von Deutschland? Tippt alle an.',
+  tips:['Es sind 9 Länder.','Im Norden 1, im Osten 2, im Süden 2, im Westen 4.','Eins der Länder im Westen ist ganz winzig: Luxemburg.']},
+ {titel:'Nachbarn im Süden',slot:8,typ:'multi',l:['AT','CH'],
+  auftrag:'Schaut nur nach <b>unten</b>, in den Süden. Legt nur diese Nachbarländer an Deutschland.',
+  frage:'Welche Nachbarländer liegen im Süden von Deutschland?',
+  tips:['Es sind 2 Länder.','In beiden Ländern gibt es die hohen Berge der Alpen.','Ein Land davon ist Österreich.']},
+ {titel:'Nachbarn im Westen',slot:2,typ:'multi',l:['FR','LU','BE','NL'],
+  auftrag:'Schaut jetzt nach <b>links</b>, in den Westen. Legt nur diese Nachbarländer an Deutschland.',
+  frage:'Welche Nachbarländer liegen im Westen von Deutschland?',
+  tips:['Es sind 4 Länder.','Eins ist groß, eins ist winzig klein.','Von oben nach unten: Niederlande, Belgien, Luxemburg, …']},
+ {titel:'Nachbarn im Osten',slot:6,typ:'multi',l:['PL','CZ'],
+  auftrag:'Schaut nach <b>rechts</b>, in den Osten. Legt nur diese Nachbarländer an Deutschland.',
+  frage:'Welche Nachbarländer liegen im Osten von Deutschland?',
+  tips:['Es sind 2 Länder.','Eins ist groß und liegt oben, eins liegt darunter.','Das obere Land ist Polen.']},
+ {titel:'Nachbar im Norden',slot:1,typ:'single',l:'DK',
+  auftrag:'Schaut nach <b>oben</b>, in den Norden. Nur <b>ein</b> Land berührt Deutschland dort.',
+  frage:'Welches Nachbarland liegt im Norden von Deutschland?',
+  tips:['Es liegt zwischen Nordsee und Ostsee.','Es hat viele Inseln.','Der Name beginnt mit „D“ – aber es ist nicht Deutschland.']},
+ {titel:'Ab in den Süden',slot:9,typ:'some',need:3,l:['IT','ES','PT','GR','HR','SI','HU','RS','BG','RO'],
+  auftrag:'Sucht <b>3 Länder</b>, die im Süden von Deutschland liegen, aber <b>keine Nachbarn</b> sind. Legt sie unter Deutschland.',
+  frage:'Welche 3 Länder habt ihr gefunden? Tippt genau 3 an.',
+  tips:['Schaut weiter nach unten – unter Österreich und die Schweiz.','Viele dieser Länder liegen am Mittelmeer.','Ein Land sieht aus wie ein Stiefel.']},
+ {titel:'Inselländer',slot:3,typ:'multi',l:['IE','IS','GB'],
+  auftrag:'Manche Länder liegen auf Inseln im Meer. Sie haben keine Grenze zum Festland von Europa. Sucht sie und legt sie an den Rand.',
+  frage:'Welche 3 Länder liegen auf Inseln?',
+  tips:['Alle drei liegen im Nordwesten, im Atlantik.','Eins liegt ganz weit oben, fast am Nordpol.','Zwei liegen nebeneinander: Irland und …']},
+ {titel:'Der Stiefel',slot:7,typ:'single',l:'IT',
+  auftrag:'Ein Land im Süden sieht aus wie ein <b>Stiefel</b>, der einen Ball kickt. Sucht es!',
+  frage:'Welches Land sieht aus wie ein Stiefel?',
+  tips:['Es liegt am Mittelmeer.','Es liegt unter der Schweiz und Österreich.','Hier kommen Pizza und Spaghetti her.']},
+ {titel:'Hoch im Norden',slot:5,typ:'multi',l:['DK','NO','SE'],
+  auftrag:'Die Länder <b>Skandinaviens</b> liegen im Norden. Eins davon ist ein Nachbar von Deutschland. Legt alle drei zusammen.',
+  frage:'Welche 3 Länder gehören zu Skandinavien?',
+  tips:['Eins davon habt ihr schon bei „Nachbar im Norden“ gefunden.','Die anderen zwei liegen nebeneinander, oben auf einer großen Halbinsel.','Finnland gehört nicht dazu.']}
+];
+
+const $=id=>document.getElementById(id);
+let S={done:{},cur:0,final:false};
+try{const m=JSON.parse(localStorage.getItem('balou-europa')||'null');if(m&&m.done)S=m}catch(e){}
+let sel=new Set(),tries=0,tipN=0;
+const save=()=>{try{localStorage.setItem('balou-europa',JSON.stringify(S))}catch(e){}};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)};
+
+function renderWord(pop){
+  const got={};T.forEach((t,i)=>{if(S.done[i])got[t.slot]=1});
+  $('wort').innerHTML=WORD.map((c,i)=>`<span class="${got[i]?'on':''}${pop===i?' pop':''}">${got[i]?c:''}</span>`).join('');
+}
+function renderNav(){
+  $('nav').innerHTML=T.map((t,i)=>`<button class="${S.done[i]?'d':''}${i===S.cur?' c':''}" data-i="${i}" aria-label="Auftrag ${i+1}">${i+1}</button>`).join('');
+}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){S.cur=+b.dataset.i;save();loadTask()}};
+
+function landButtons(id,selected){
+  return KEYS.map(k=>`<button class="land" data-k="${k}" aria-pressed="${selected.has(k)}">${L[k][0]}</button>`).join('');
+}
+function loadTask(){
+  const t=T[S.cur],done=!!S.done[S.cur];
+  sel=new Set();tries=0;tipN=0;
+  $('kicker').textContent=`Forscherauftrag ${S.cur+1} von ${T.length}`;
+  $('titel').textContent=t.titel;
+  $('auftrag').innerHTML=t.auftrag;
+  $('frage').textContent=t.frage;
+  if(t.typ==='zahl')$('eingabe').innerHTML='<div class="zahl"><input id="zIn" inputmode="numeric" aria-label="Deine Zahl" placeholder="?"></div>';
+  else $('eingabe').innerHTML=`<div class="laender" id="laender">${landButtons('laender',sel)}</div>`;
+  const g=$('laender');
+  if(g)g.onclick=e=>{const b=e.target.closest('.land');if(!b||b.disabled)return;const k=b.dataset.k;
+    if(t.typ==='single'){sel=new Set([k]);g.querySelectorAll('.land').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k))}
+    else{sel.has(k)?sel.delete(k):sel.add(k);b.setAttribute('aria-pressed',sel.has(k))}
+    g.querySelectorAll('.land').forEach(x=>x.classList.remove('f'));};
+  $('schreibNr').textContent='Auftrag '+(S.cur+1);
+  $('kids').innerHTML=names().map((n,i)=>`<label class="kid"><input type="checkbox" data-i="${i}"${done?' checked':''}><span></span></label>`).join('');
+  $('kids').querySelectorAll('.kid span').forEach((x,i)=>x.textContent=names()[i]);
+  $('tipper').textContent=names()[S.cur%4];
+  $('schreib').hidden=done;gate();
+  const z=$('zIn');if(z)z.onkeydown=e=>{if(e.key==='Enter'&&allWrote())check()};
+  $('msg').textContent='';$('msg').className='msg';
+  $('tips').hidden=true;$('tipList').innerHTML='';
+  $('tipBtn').hidden=false;$('tipBtn').disabled=false;$('tipBtn').textContent='Tipp';
+  $('checkBtn').hidden=false;$('nextBtn').hidden=true;$('lohn').hidden=true;
+  renderNav();renderWord();show('s-task');
+  if(done)solved(true);
+}
+function solved(already){
+  const t=T[S.cur];
+  const g=$('laender');
+  if(g&&t.typ==='some'){g.querySelectorAll('.land').forEach(x=>{x.disabled=true;const p=sel.has(x.dataset.k)||(already&&t.l.includes(x.dataset.k));x.setAttribute('aria-pressed',sel.has(x.dataset.k));if(p)x.classList.add('r')})}
+  else if(g){const ok=t.typ==='single'?[t.l]:t.l;g.querySelectorAll('.land').forEach(x=>{x.disabled=true;x.setAttribute('aria-pressed',ok.includes(x.dataset.k));if(ok.includes(x.dataset.k))x.classList.add('r')})}
+  else{$('zIn').value=t.l;$('zIn').disabled=true}
+  $('checkBtn').hidden=true;$('tipBtn').hidden=true;$('schreib').hidden=true;$('eingabe').classList.remove('gesperrt');
+  $('lohnBu').textContent=WORD[t.slot];
+  $('lohnTxt').innerHTML=`<b>${already?'Schon gelöst!':'Super geforscht!'}</b><br>Euer Buchstabe: <b>${WORD[t.slot]}</b>. <b>Jedes Kind</b> schreibt ihn auf sein Arbeitsblatt in Kästchen <b>${t.slot+1}</b>.`;
+  $('lohn').hidden=false;
+  const allDone=T.every((_,i)=>S.done[i]);
+  $('nextBtn').hidden=false;$('nextBtn').textContent=allDone?'Zum Lösungswort':'Nächster Auftrag';
+  if(!already){S.done[S.cur]=1;save();renderWord(t.slot);renderNav()}
+}
+function check(){
+  const t=T[S.cur];let ok=false,hint='';
+  if(t.typ==='zahl'){
+    const v=parseInt(($('zIn').value||'').replace(/\D/g,''),10);
+    if(isNaN(v)){$('msg').className='msg bad';$('msg').textContent='Tippt zuerst eine Zahl ein.';return}
+    ok=v===t.l;hint=v<t.l?'Das sind zu wenige. Schaut noch einmal genau!':'Das sind zu viele. Zählt noch einmal nach!';
+  }else if(t.typ==='single'){
+    if(!sel.size){$('msg').className='msg bad';$('msg').textContent='Tippt zuerst ein Land an.';return}
+    ok=sel.has(t.l);hint='Das ist es leider nicht. Vergleicht die Teile noch einmal!';
+  }else if(t.typ==='some'){
+    if(!sel.size){$('msg').className='msg bad';$('msg').textContent='Tippt zuerst die Länder an.';return}
+    const wrong=[...sel].filter(k=>!t.l.includes(k));
+    $('laender').querySelectorAll('.land').forEach(x=>x.classList.toggle('f',wrong.includes(x.dataset.k)));
+    ok=!wrong.length&&sel.size===t.need;
+    hint=wrong.length?(wrong.length===1?'Ein Land liegt nicht im Süden oder ist ein Nachbar. Es ist rot gestrichelt.':`${wrong.length} Länder passen nicht. Sie sind rot gestrichelt.`)
+      :sel.size<t.need?`Ihr habt erst ${sel.size}. Ihr braucht ${t.need} Länder.`:`Das sind zu viele. Wählt genau ${t.need} Länder.`;
+  }else{
+    if(!sel.size){$('msg').className='msg bad';$('msg').textContent='Tippt zuerst die Länder an.';return}
+    const right=[...sel].filter(k=>t.l.includes(k)).length,wrong=[...sel].filter(k=>!t.l.includes(k));
+    ok=right===t.l.length&&!wrong.length;
+    if(wrong.length){hint=wrong.length===1?'Ein Land gehört nicht dazu. Es ist rot gestrichelt.':`${wrong.length} Länder gehören nicht dazu. Sie sind rot gestrichelt.`;
+      $('laender').querySelectorAll('.land').forEach(x=>x.classList.toggle('f',wrong.includes(x.dataset.k)))}
+    else hint=`${right} richtig – aber es fehlen noch welche!`;
+  }
+  if(ok){$('msg').className='msg ok';$('msg').textContent='Richtig!';solved(false);return}
+  tries++;$('msg').className='msg bad';$('msg').textContent=hint+' Verbessert auch eure Antwort auf dem Arbeitsblatt.';
+  if(tries>=2&&tipN<tries-1)addTip();
+}
+function addTip(){
+  const t=T[S.cur];if(tipN>=t.tips.length)return;
+  $('tipList').insertAdjacentHTML('beforeend',`<li>${t.tips[tipN]}</li>`);tipN++;$('tips').hidden=false;
+  if(tipN>=t.tips.length){$('tipBtn').disabled=true;$('tipBtn').textContent='Alle Tipps gezeigt'}
+  else $('tipBtn').textContent=`Noch ein Tipp (${tipN}/${t.tips.length})`;
+}
+function allWrote(){const c=[...$('kids').querySelectorAll('input')];return c.length&&c.every(x=>x.checked)}
+function gate(){const on=allWrote();$('schreib').classList.toggle('ok',on);$('eingabe').classList.toggle('gesperrt',!on);$('checkBtn').disabled=!on;$('checkBtn').title=on?'':'Alle 4 müssen zuerst ihre Antwort aufschreiben.'}
+$('kids').onchange=gate;
+function names(){const n=Array.isArray(S.names)?S.names:[];return [0,1,2,3].map(i=>(n[i]||'').trim()||'Kind '+(i+1))}
+$('namen').innerHTML=[0,1,2,3].map(i=>`<input id="name${i}" aria-label="Name Kind ${i+1}" placeholder="Kind ${i+1}" maxlength="20">`).join('');
+[0,1,2,3].forEach(i=>{const v=(S.names||[])[i];if(v)$('name'+i).value=v});
+$('checkBtn').onclick=check;
+$('tipBtn').onclick=addTip;
+$('nextBtn').onclick=()=>{
+  if(T.every((_,i)=>S.done[i])){show('s-final');renderWord();$('finalIn').focus({preventScroll:true});return}
+  let n=S.cur;for(let j=1;j<=T.length;j++){const c=(S.cur+j)%T.length;if(!S.done[c]){n=c;break}}
+  S.cur=n;save();loadTask();
+};
+$('startBtn').onclick=()=>{S.names=[0,1,2,3].map(i=>$('name'+i).value.trim());save();loadTask()};
+
+/* final word */
+let fTip=0;
+const norm=s=>s.toUpperCase().replace(/Ä/g,'AE').replace(/[^A-Z]/g,'');
+$('finalForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(norm($('finalIn').value)==='KLASSENBAER'){S.final=true;save();show('s-win')}
+  else{$('finalMsg').className='msg bad';$('finalMsg').textContent='Noch nicht. Lest die Buchstaben oben von links nach rechts.'}
+});
+$('finalTip').onclick=()=>{
+  const tx=['Das Wort hat zwei Teile: eure Gruppe in der Schule und ein Tier.','Das Tier ist Balou selbst – ein …','Es beginnt mit „KLASSEN…“'];
+  $('finalMsg').className='msg';$('finalMsg').textContent=tx[Math.min(fTip,2)];fTip++;
+};
+$('again').onclick=$('resetBtn').onclick=()=>{S={done:{},cur:0,final:false,names:S.names||[]};fTip=0;save();renderWord();show('s-intro')};
+
+/* Länder-Tipp */
+$('lexList').innerHTML=KEYS.map(k=>`<button class="land" data-k="${k}">${L[k][0]}</button>`).join('');
+$('lexList').onclick=e=>{const b=e.target.closest('.land');if(!b)return;
+  $('lexList').querySelectorAll('.land').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('lexOut').innerHTML=`<b>${L[b.dataset.k][0]}</b><br>${L[b.dataset.k][1]}`;};
+$('lexBtn').onclick=()=>{const d=$('lex');if(d.showModal)d.showModal();else d.setAttribute('open','')};
+$('lexClose').onclick=()=>{const d=$('lex');d.close?d.close():d.removeAttribute('open')};
+
+renderWord();
+if(S.final)show('s-win');
+else if(Object.keys(S.done).length)loadTask();
+}
+</script>
+</body>
+</html>
