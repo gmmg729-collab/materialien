@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfall-Ermittler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, kindgerecht, eine Sache nach der anderen
+   IDEA: ein ausgeschnittener Zeitungsartikel auf dem Schultisch, Textmarker in der Hand
+   PICTURE: der Zeitungsausschnitt selbst; gefundene Antworten leuchten wie Textmarker
+   COLOUR: Holztisch-Beige, Zeitungspapier, je W-Frage eine Markerfarbe
+   TYPE: PT Serif für die Zeitung, Andika (Fibelschrift) für Aufgaben
+   LAYOUT: Aufgabenkarte links (mobil oben, klebend), Artikel rechts */
+:root{color-scheme:light dark;--bg:light-dark(#e9dfcc,#2a241d);--ink:light-dark(#1d1a16,#f3ede2);--card:light-dark(#fff,#3a3229);--soft:light-dark(#6b6156,#c9bfb2);--line:light-dark(#d8ccb8,#55493c);
+--wann:#ffe24a;--wo:#93e07f;--wer:#8cc8ff;--was:#ffb15e;--wie:#ff9fcf;--folgen:#c6a6ff;--ok:#1f8a4c;--bad:#c2372b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:clamp(20px,4vw,56px);align-items:start}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+.steps li{min-width:52px;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:700;text-align:center;border:2px solid var(--line);color:var(--soft)}
+.steps li.now{border-color:var(--ink);color:var(--ink)}
+.steps li.done{border-color:transparent;color:#1d1a16}
+.task{position:sticky;top:16px;align-self:start}
+.card{background:var(--card);border-radius:18px;padding:22px 22px 20px;box-shadow:0 2px 0 var(--line),0 10px 30px rgb(0 0 0/.08);border-top:10px solid var(--mark,#ccc)}
+.q{font-size:clamp(24px,2.8vw,30px);font-weight:700;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--soft)}
+.count{display:flex;gap:8px;align-items:center;margin:0 0 14px;font-size:15px;color:var(--soft)}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:#1d1a16}
+.dot.on{background:var(--mark);border-color:var(--mark)}
+.msg{min-height:3em;margin:0;padding:10px 12px;border-radius:10px;background:light-dark(#f5f1ea,#2f2821);font-size:17px}
+.msg.good{background:light-dark(#e3f4e8,#1f3527);color:light-dark(#145c33,#a8e5bd)}
+.msg.bad{background:light-dark(#fbe7e4,#3d2420);color:light-dark(#8f2219,#ffb8ae)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.w:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.found{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.found li{padding:4px 10px;border-radius:6px;background:var(--mark);color:#1d1a16;font-family:"PT Serif",Georgia,serif;font-size:16px}
+.found.num{counter-reset:n}.found.num li::before{counter-increment:n;content:counter(n) ". ";font-weight:700}
+.sum{display:grid;gap:10px;margin:10px 0 0}
+.sum div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:start}
+.sum b{padding:2px 8px;border-radius:6px;color:#1d1a16;text-align:center}
+.sum span{font-family:"PT Serif",Georgia,serif;font-size:16px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.task .sub{margin-bottom:8px}.count{margin-bottom:8px}.row{margin-top:8px}.btn{min-height:44px;padding:6px 14px}.task{top:0;z-index:5;margin:0 -14px;padding:8px 14px;background:var(--bg)}.card{padding:16px}.q{font-size:22px}.steps{margin-bottom:10px}h1{font-size:22px;margin-bottom:8px}.msg{min-height:0}}
+</style>
+<style>
+.cases{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 0}
+.cases h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 4px}
+.cases p{margin:0 0 12px;color:var(--soft)}
+.files{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.file{flex:none;scroll-snap-align:start;width:180px;min-height:84px;text-align:left;padding:10px 12px 10px;border-radius:6px 14px 10px 10px;border:2px solid transparent;background:light-dark(#d9c49b,#5a4a33);color:var(--ink);display:flex;flex-direction:column;gap:4px;position:relative}
+.file::before{content:"";position:absolute;top:-8px;left:10px;width:64px;height:10px;border-radius:6px 6px 0 0;background:inherit}
+.file small{font-size:13px;font-weight:700;color:var(--soft)}
+.file span{font-size:15px;line-height:1.25}
+.file[aria-current=true]{border-color:var(--ink);background:light-dark(#f3e6c8,#7a6646)}
+.file .ok{position:absolute;top:8px;right:10px;font-size:13px;font-weight:700;color:var(--ok)}
+.file:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+@media(max-width:760px){.file{width:150px;min-height:72px}.cases p{display:none}}
+</style>
+<nav class="cases" aria-label="Fälle">
+  <h1>Unfall-Ermittler: Finde die W-Fragen</h1>
+  <p>Wähle einen Fall aus der Akte.</p>
+  <div class="files" id="files"></div>
+</nav>
+<main class="wrap">
+  <section class="task" aria-live="polite">
+        <ol class="steps" id="steps"></ol>
+    <div class="card" id="card"></div>
+  </section>
+
+<style>
+.paper{position:relative;background:#f3efe4;color:#1b1915;padding:26px 24px 30px;transform:rotate(.6deg);box-shadow:0 1px 0 #d9d2c2,0 14px 34px rgb(40 30 10/.22);
+  background-image:radial-gradient(rgb(0 0 0/.035) 1px,transparent 1.2px);background-size:4px 4px;
+  clip-path:polygon(0 1%,6% 0,14% .8%,25% .2%,37% 1%,50% .1%,62% .9%,75% .2%,88% 1%,100% .3%,99.4% 20%,100% 45%,99.5% 70%,100% 99%,90% 99.6%,76% 99%,62% 100%,48% 99.2%,33% 100%,18% 99.3%,5% 100%,0 99.2%,.6% 75%,0 50%,.5% 25%)}
+.rubrik{display:flex;justify-content:space-between;font:700 12px/1 "PT Serif",Georgia,serif;letter-spacing:.02em;border-bottom:1px solid #1b1915;padding-bottom:6px;margin-bottom:14px;color:#3d3a33}
+.paper h2{font:700 clamp(32px,4vw,42px)/1.05 "PT Serif",Georgia,serif;text-align:center;margin:0 0 18px}
+.text{font:17px/1.5 "PT Serif",Georgia,serif;text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:0}
+.w{cursor:pointer;border-radius:3px;padding:0 1px;margin:0 -1px;transition:background-color .25s}
+.w:hover{background:rgb(0 0 0/.07);box-shadow:0 2px 0 rgb(0 0 0/.25)}
+.w.hit{cursor:default}.w.hit:hover{background:none;box-shadow:none}
+.ph{border-radius:3px;transition:background-color .25s;-webkit-box-decoration-break:clone;box-decoration-break:clone}.ph.on{background:var(--hl);padding:1px 2px;margin:0 -2px}
+.w.miss{animation:miss .5s}
+@keyframes miss{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.w.miss{text-decoration:underline wavy #c2372b;text-underline-offset:3px}
+.place{font-weight:700}
+</style>
+  <article class="paper" aria-label="Zeitungsartikel">
+    <div class="rubrik"><span>Polizeibericht</span><span id="town"></span></div>
+    <h2 id="head"></h2>
+    <p class="text" id="art"></p>
+  </article>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
