@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stellenwerttafel</title>
+<meta name="claude:search" content="Interaktive Stellenwerttafel für die Grundschule mit roten Plättchen in den Spalten HT, ZT, T, H, Z und E. Kinder lesen Zahlen ab, legen Zahlen durch Tippen, bündeln und entbündeln durch Verschieben und lösen 15 Sternchenaufgaben zum Tüfteln mit Tipps. Sieht aus wie ein Arbeitsblatt auf Karopapier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, ruhig, wie ein gutes Arbeitsblatt – nur das Nötige sichtbar
+   IDEA: das Mathe-Arbeitsblatt auf Karopapier mit der echten Stellenwerttafel
+   PICTURE: die Tafel selbst mit glänzenden roten Plättchen, groß oben
+   COLOUR and TYPE: Weiß/Karo, Tafel-Schwarz, Plättchen-Rot, Füller-Blau als Akzent; Andika (Leseschrift für Kinder)
+   LAYOUT: eine ruhige Spalte: Modus – Auftrag – Tafel – Eingabe */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121722);--grid:light-dark(#e3ebf6,#1c2433);--ink:light-dark(#1b1f2a,#e9edf5);--soft:light-dark(#5a6375,#9aa5b8);--line:light-dark(#1b1f2a,#9fabc0);--card:light-dark(#ffffff,#1a2130);--blue:light-dark(#1d5fd1,#7aa8ff);--blueBg:light-dark(#e8f0fd,#1f2c45);--ok:light-dark(#14804a,#5fd394);--bad:light-dark(#b8430b,#ffa66b);--gold:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:17px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px;background-color:var(--bg);min-height:100vh}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(3vw,12px) 40px}
+button{font:inherit;color:inherit}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--blue);color:var(--card)}
+.btn:focus-visible,.col:focus-visible,input:focus-visible,.tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:780px;margin:0 auto;padding:16px max(3vw,12px) 6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.05}
+.tabs{display:flex;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;min-height:42px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+</style>
+<header class="top">
+  <h1>Stellenwerttafel</h1>
+  <nav class="tabs" id="tabs" aria-label="Modus">
+    <button data-m="read" class="on">Ablesen</button>
+    <button data-m="build">Legen</button>
+    <button data-m="expert">Experte</button>
+  </nav>
+</header>
+
+<main class="wrap">
+<style>
+.above{margin:10px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;color:var(--soft)}
+.chips button{min-height:40px;min-width:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:var(--card)}
+.target{text-align:center;font-size:22px;margin:12px 0 0}
+.target b{font-size:30px;white-space:nowrap}
+.nav{display:flex;justify-content:center;align-items:center;gap:8px}
+.ico{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:24px;font-weight:700;cursor:pointer;line-height:1}
+.tasknum{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.tasknum .st{color:var(--gold);letter-spacing:2px;margin-left:6px}
+.card{margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;font-size:19px;text-align:center}
+.card p{margin:0}
+.card .done{color:var(--ok);font-weight:700;font-size:15px}
+</style>
+<section id="tRead" class="above">
+  <div class="chips" id="lv">Stufe
+    <button data-l="1" class="on">1</button><button data-l="2">2</button><button data-l="3">3</button>
+  </div>
+</section>
+<section id="tBuild" class="above" hidden>
+  <div class="chips" id="bsub">
+    <button data-s="free" class="on">Frei legen</button><button data-s="task">Zahl nach Auftrag</button>
+  </div>
+  <p id="bTarget" class="target" hidden></p>
+</section>
+<section id="tExp" class="above" hidden>
+  <div class="nav">
+    <button class="ico" id="ePrev" aria-label="Vorige Aufgabe">‹</button>
+    <button class="tasknum" id="eList"></button>
+    <button class="ico" id="eNextNav" aria-label="Nächste Aufgabe">›</button>
+  </div>
+  <div class="card"><p id="eText"></p></div>
+</section>
+
+<style>
+.tafel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border:2.5px solid var(--line);border-radius:12px;overflow:hidden;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 var(--grid)}
+.col{display:flex;flex-direction:column}
+.col+.col{border-left:2px solid var(--line)}
+.h{text-align:center;font-weight:700;font-size:clamp(18px,4vw,24px);padding:8px 0;border-bottom:2px solid var(--line)}
+.cell{--d:30px;flex:1;min-height:210px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;padding:10px 4px;transition:background .15s}
+.cell.m{--d:21px;gap:3px}.cell.s{--d:15px;gap:2px}
+.play .col{cursor:pointer}
+.play .col:hover .cell{background:var(--blueBg)}
+.col.hl .cell{background:var(--blueBg);box-shadow:inset 0 0 0 3px var(--blue)}
+.dot{width:var(--d);height:var(--d);border-radius:50%;flex:none;background:radial-gradient(circle at 34% 30%,#ff9aa3 0 10%,#e8263b 42%,#a20d1e 100%);box-shadow:0 2px 0 rgba(0,0,0,.28);touch-action:none}
+.dot.pop{animation:pop .32s ease-out backwards}
+.dot.lift{opacity:.25}
+.ghost{position:fixed;left:0;top:0;width:34px;height:34px;pointer-events:none;z-index:50;box-shadow:0 8px 14px rgba(0,0,0,.35)}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.15)}to{transform:scale(1)}}
+.dg{display:none;text-align:center;font-size:clamp(22px,5vw,30px);font-weight:700;border-top:2px dashed var(--line);height:48px;line-height:46px}
+.showDg .dg{display:block}
+.dg.over{color:var(--bad)}
+@media(max-width:600px){.cell{--d:22px;min-height:180px;gap:4px}.cell.m{--d:16px;gap:2px}.cell.s{--d:12px;gap:2px}}
+</style>
+<div class="tafel" id="tafel" role="group" aria-label="Stellenwerttafel"></div>
+
+<style>
+.q{text-align:center;font-size:20px;margin:16px 0 4px}
+.inp{font:700 26px Andika,system-ui,sans-serif;width:9.5em;max-width:100%;height:54px;text-align:center;border:2.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);letter-spacing:.04em}
+.fb{text-align:center;font-size:19px;min-height:1.6em;margin:6px 0;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.fb.ok::before{content:"★ ";color:var(--gold)}
+.num{text-align:center;font-size:clamp(34px,8vw,48px);font-weight:700;margin:12px 0 0;white-space:nowrap}
+.num small{display:block;font-size:16px;color:var(--bad);white-space:normal}
+.help,.status{text-align:center;color:var(--soft);font-size:15px;margin:10px auto 0;max-width:34em}
+.status b{color:var(--ink);white-space:nowrap}
+.tip{background:var(--blueBg);border-radius:12px;padding:10px 14px;margin:6px auto;max-width:34em;font-size:17px}
+.tip p{margin:4px 0}.tip p::before{content:"Tipp: ";font-weight:700;color:var(--blue)}
+.streak{text-align:center;color:var(--soft);font-size:15px;margin:0}
+</style>
+<section id="bRead">
+  <p class="q">Welche Zahl liegt in der Tafel?</p>
+  <form id="fRead" class="row" autocomplete="off">
+    <input class="inp" id="inRead" inputmode="numeric" placeholder="Zahl" aria-label="Deine Zahl">
+    <button class="btn pri">Prüfen</button>
+  </form>
+  <p class="fb" id="rFb"></p>
+  <div class="row"><button class="btn" id="rSol" hidden>Lösung zeigen</button><button class="btn pri" id="rNext" hidden>Nächste Zahl ›</button></div>
+  <p class="streak" id="streak"></p>
+</section>
+
+<section id="bBuild" hidden>
+  <p class="help" id="bHelp">Tippe in eine Spalte: ein Plättchen kommt dazu. Tippe ein Plättchen an: es geht weg.<br>Ziehe ein Plättchen in die Spalte rechts daneben: aus 1 werden 10.</p>
+  <div class="num" id="bNum" hidden></div>
+  <div class="row">
+    <button class="btn" id="bShow">Zahl zeigen</button>
+    <button class="btn" id="bClear">Alles weg</button>
+    <button class="btn pri" id="bCheck" hidden>Prüfen</button>
+  </div>
+  <p class="fb" id="bFb"></p>
+  <div class="row"><button class="btn pri" id="bNew" hidden>Neue Zahl ›</button></div>
+</section>
+
+<section id="bExp" hidden>
+  <p class="status" id="eStatus"></p>
+  <form id="eForm" class="row" autocomplete="off" hidden>
+    <input class="inp" id="eIn" inputmode="numeric" placeholder="Anzahl" aria-label="Deine Antwort" style="width:6em">
+    <button class="btn pri">Prüfen</button>
+  </form>
+  <div class="row">
+    <button class="btn" id="eTip">Tipp</button>
+    <button class="btn" id="eReset">Neu starten</button>
+    <button class="btn pri" id="eCheck">Prüfen</button>
+  </div>
+  <div class="tip" id="eTips" hidden></div>
+  <p class="fb" id="eFb"></p>
+  <div class="row"><button class="btn pri" id="eNext" hidden>Nächste Aufgabe ›</button></div>
+</section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:rgba(10,14,22,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:70}
+.sheet{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;width:min(520px,100%);text-align:center}
+.sheet h2{margin:0 0 12px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.grid button{min-height:62px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:20px;line-height:1.1}
+.grid button small{display:block;font-size:11px;color:var(--gold);letter-spacing:1px}
+.grid button.solved{background:var(--blueBg);border-color:var(--ok)}
+.grid button.solved::after{content:" ✓";color:var(--ok)}
+.grid button.cur{outline:3px solid var(--blue)}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="ov" class="ov" hidden>
+  <div class="sheet" role="dialog" aria-label="Aufgaben wählen">
+    <h2>Sternchenaufgaben</h2>
+    <div class="grid" id="ovGrid"></div>
+    <button class="btn" id="ovClose">Schließen</button>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SH=['HT','ZT','T','H','Z','E'];
+const NM=['Hunderttausender','Zehntausender','Tausender','Hunderter','Zehner','Einer'];
+const val=c=>c.reduce((s,x,i)=>s+x*10**(5-i),0);
+const sum=c=>c.reduce((a,b)=>a+b,0);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const Z=()=>[0,0,0,0,0,0];
+const parse=s=>{s=String(s).replace(/[\s. ',]/g,'');return /^\d+$/.test(s)?+s:null};
+let store={};try{store=JSON.parse(localStorage.getItem('swt1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('swt1',JSON.stringify(store))}catch(e){}};
+
+/* ---------- Sternchenaufgaben ---------- */
+const TASKS=[
+{s:1,type:'place',n:4,goal:'max',t:'Lege mit <b>4 Plättchen</b> die <b>größte</b> Zahl.',
+ tips:['Ganz links ist ein Plättchen am meisten wert.','Was passiert, wenn alle 4 Plättchen in dieselbe Spalte kommen?']},
+{s:1,type:'place',n:5,goal:'min',t:'Lege mit <b>5 Plättchen</b> die <b>kleinste vierstellige</b> Zahl.',
+ cond:(c,n)=>String(n).length===4?null:'Deine Zahl muss vierstellig sein: Sie beginnt bei den Tausendern.',
+ tips:['Vierstellig heißt: Bei den Tausendern muss mindestens 1 Plättchen liegen.','Die übrigen Plättchen sollen so wenig wie möglich wert sein. Welche Spalte ist am wenigsten wert?']},
+{s:1,type:'place',n:3,goal:'any',t:'Lege mit <b>3 Plättchen</b> eine Zahl, die <b>zwischen 20&#8239;000 und 30&#8239;000</b> liegt.',
+ cond:(c,n)=>n<=20000?'Deine Zahl ist zu klein.':n>=30000?'Deine Zahl ist zu groß.':null,
+ tips:['Wie viele Plättchen gehören zu den Zehntausendern?','2 Plättchen bei ZT sind 20&#8239;000. Wohin kommt das dritte?']},
+{s:1,type:'place',n:6,goal:'max',t:'Lege mit <b>6 Plättchen</b> die <b>größte ungerade</b> Zahl.',
+ cond:(c,n)=>n%2?null:'Deine Zahl ist gerade. Schau dir die Einer an!',
+ tips:['Ob eine Zahl gerade oder ungerade ist, siehst du nur an den Einern.','Bei den Einern muss eine ungerade Anzahl liegen. Wie wenige reichen?']},
+{s:2,type:'move',start:[0,3,1,4,5,2],k:1,goal:'any',t:'Verschiebe <b>ein Plättchen</b> so, dass die Zahl um <b>900 größer</b> wird.',
+ cond:(c,n,s)=>{const d=n-s;return d===900?null:(d>0?`Die Zahl ist um ${fmt(d)} größer geworden.`:`Die Zahl ist um ${fmt(-d)} kleiner geworden.`)+' Gesucht: 900 mehr.'},
+ tips:['Schiebst du ein Plättchen nach links, wird die Zahl größer.','Ein Hunderter weniger, ein Tausender mehr: 1&#8239;000 − 100 = ?']},
+{s:2,type:'place',n:10,goal:'min',t:'Lege mit <b>10 Plättchen</b> die <b>kleinste sechsstellige</b> Zahl.',
+ cond:(c,n)=>String(n).length===6?null:'Deine Zahl muss sechsstellig sein.',
+ tips:['Sechsstellig: Bei den Hunderttausendern muss ein Plättchen liegen.','In eine Spalte passen höchstens 9 Plättchen. Lege den Rest so weit rechts wie möglich.']},
+{s:2,type:'place',n:7,goal:'max',t:'Lege mit <b>7 Plättchen</b> die <b>größte gerade fünfstellige</b> Zahl.',
+ cond:(c,n)=>String(n).length!==5?'Deine Zahl muss fünfstellig sein.':n%2?'Deine Zahl ist ungerade.':null,
+ tips:['Fünfstellig: Die Zahl beginnt bei den Zehntausendern.','Muss bei den Einern überhaupt ein Plättchen liegen? Ist 0 gerade?']},
+{s:2,type:'place',n:8,goal:'min',t:'Lege mit <b>8 Plättchen</b> die <b>kleinste</b> Zahl, die <b>auf 5 endet</b>.',
+ cond:(c,n)=>n%10===5?null:'Deine Zahl endet nicht auf 5.',
+ tips:['Wie viele Plättchen brauchst du bei den Einern?','Für die anderen 3 Plättchen: Wo sind sie am wenigsten wert, ohne die Einer zu ändern?']},
+{s:2,type:'move',start:[2,0,4,3,1,5],k:1,goal:'max',t:'Verschiebe <b>ein Plättchen</b> so, dass die <b>größtmögliche</b> Zahl entsteht.',
+ tips:['Ganz nach links geschoben bringt ein Plättchen am meisten.','Nimm das Plättchen dort weg, wo es am wenigsten wert ist.']},
+{s:2,type:'place',n:12,goal:'max',t:'Lege mit <b>12 Plättchen</b> die <b>größte</b> Zahl, die <b>kleiner als 500&#8239;000</b> ist.',
+ cond:(c,n)=>n<500000?null:'Deine Zahl ist nicht kleiner als 500&#8239;000.',
+ tips:['Bei den Hunderttausendern dürfen höchstens 4 Plättchen liegen.','In eine Spalte passen höchstens 9. Lege den Rest so weit links wie möglich.']},
+{s:3,type:'place',n:5,goal:'all',t:'Lege mit <b>5 Plättchen</b> eine Zahl, bei der <b>alle Ziffern gleich</b> sind. Es gibt <b>2 Lösungen</b> – finde beide!',
+ cond:(c,n)=>{const s=String(n);return [...s].every(d=>d===s[0])?null:'Nicht alle Ziffern sind gleich.'},
+ tips:['Gleiche Ziffern sind zum Beispiel 333 oder 77. Auch eine einstellige Zahl zählt!','Eine Lösung hat nur eine Stelle. Bei der anderen liegt in jeder benutzten Spalte gleich viel.']},
+{s:3,type:'place',n:13,goal:'max',t:'Lege mit <b>13 Plättchen</b> die <b>größte</b> Zahl, in der <b>keine Ziffer doppelt</b> vorkommt.',
+ cond:(c,n)=>{const s=String(n);return new Set(s).size===s.length?null:'Eine Ziffer kommt doppelt vor.'},
+ tips:['Mehr Stellen machen eine Zahl größer. Wie viele Stellen schaffst du ohne doppelte Ziffer? Die 0 ist auch eine Ziffer!','Für die hinteren Stellen nimmst du die kleinsten Ziffern: 0, 1, 2, … Was bleibt für die erste Stelle übrig?']},
+{s:3,type:'move',start:[3,1,2,0,4,5],k:2,goal:'min',t:'Verschiebe <b>zwei Plättchen</b> so, dass die <b>kleinstmögliche sechsstellige</b> Zahl entsteht.',
+ cond:(c,n)=>String(n).length===6?null:'Die Zahl muss sechsstellig bleiben.',
+ tips:['Damit die Zahl kleiner wird, schiebst du Plättchen nach rechts.','Wo ist ein Plättchen am meisten wert? Aber bei HT muss eins liegen bleiben.']},
+{s:3,type:'place',n:20,goal:'min',t:'Lege mit <b>20 Plättchen</b> die <b>kleinste</b> Zahl.',
+ tips:['In eine Spalte passen höchstens 9 Plättchen. Wie viele Spalten brauchst du mindestens?','Mach die rechten Spalten voll. Der Rest kommt in die Spalte links daneben.']},
+{s:3,type:'count',n:2,ans:21,t:'Mit <b>2 Plättchen</b> kannst du zum Beispiel 11 oder 200&#8239;000 legen. <b>Wie viele verschiedene Zahlen</b> sind möglich?',
+ tips:['Lege zuerst beide Plättchen in dieselbe Spalte. Wie viele Zahlen gibt es so?','Jetzt in zwei verschiedene Spalten: HT+ZT, HT+T, HT+H … Geh der Reihe nach vor und zähle.']}
+];
+const CAP9=9,CAPB=30;
+function dists(total,cb){const a=Z();(function r(i,left){if(i===5){if(left<=9){a[5]=left;cb(a.slice())}return}for(let v=0;v<=Math.min(9,left);v++){a[i]=v;r(i+1,left-v)}})(0,total)}
+const movedOf=(c,s)=>c.reduce((m,x,i)=>m+Math.abs(x-s[i]),0)/2;
+function sols(T){
+  if(T._s)return T._s;const out=[],s0=T.start?val(T.start):0;
+  dists(T.start?sum(T.start):T.n,c=>{if(T.start&&movedOf(c,T.start)>T.k)return;const n=val(c);if(!T.cond||T.cond(c,n,s0)===null)out.push(n)});
+  return T._s=out;
+}
+
+/* ---------- Zustand ---------- */
+let mode='read',counts=Z(),prev=Z();
+const saved={read:Z(),build:Z(),expert:Z()};
+let level=store.level||1,rTries=0,streak=0,rDone=false;
+let bSub='free',bTarget=0,showNum=false;
+let ei=Math.min(store.ei||0,14),solved=new Set(store.solved||[]),found=new Set(),tipN=0,eDone=false;
+
+/* ---------- Tafel ---------- */
+const tafel=$('tafel');
+tafel.innerHTML=SH.map((h,i)=>`<div class="col" data-i="${i}" tabindex="0" aria-label="${NM[i]}"><div class="h">${h}</div><div class="cell"></div><div class="dg"></div></div>`).join('');
+const cells=[...tafel.querySelectorAll('.cell')],dgs=[...tafel.querySelectorAll('.dg')];
+function draw(){
+  counts.forEach((n,i)=>{
+    cells[i].className='cell'+(n>20?' s':n>10?' m':'');
+    let h='';for(let k=0;k<n;k++)h+=`<span class="dot${k>=prev[i]?' pop':''}" data-i="${i}"></span>`;
+    cells[i].innerHTML=h;
+    dgs[i].textContent=n;dgs[i].classList.toggle('over',n>9);
+    tafel.children[i].setAttribute('aria-label',`${NM[i]}: ${n}`);
+  });
+  prev=counts.slice();
+}
+const T_=$('toast');let tt;
+function toast(m){T_.innerHTML=m;T_.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>T_.classList.remove('on'),2400)}
+function rules(){
+  if(mode==='read')return{};
+  if(mode==='build')return{add:1,rem:1,drag:'x',cap:CAPB};
+  const T=TASKS[ei];if(eDone)return{};
+  return T.type==='move'?{drag:'m',cap:CAP9}:{add:1,rem:1,drag:'m',cap:CAP9,max:T.n};
+}
+function tapCol(i){
+  const r=rules();
+  if(!r.add){if(mode==='expert'&&!eDone)toast('Hier darfst du nur verschieben.');return}
+  if(counts[i]>=r.cap)toast(r.cap===9?'Mehr als 9 Plättchen passen nicht in eine Spalte.':'Diese Spalte ist voll.');
+  else if(r.max&&sum(counts)>=r.max)toast(`Du hast schon alle ${r.max} Plättchen gelegt.`);
+  else{counts[i]++;changed()}
+}
+function tapDot(i){
+  const r=rules();
+  if(r.rem){counts[i]--;changed()}
+  else if(r.drag)toast('Ziehe das Plättchen in eine andere Spalte.');
+}
+function drop(a,b){
+  const r=rules();
+  if(r.drag==='m'){
+    if(counts[b]>=9){toast('Mehr als 9 Plättchen passen nicht in eine Spalte.');draw();return}
+    counts[a]--;counts[b]++;changed();return;
+  }
+  if(b===a+1){
+    if(counts[b]+10>CAPB){toast('Dafür ist in der Spalte kein Platz mehr.');draw();return}
+    counts[a]--;counts[b]+=10;changed();toast(`1 ${NM[a]} = 10 ${NM[b]}`);
+  }else if(b===a-1){
+    if(counts[a]<10){toast('Zum Bündeln brauchst du 10 Plättchen in einer Spalte.');draw();return}
+    counts[a]-=10;counts[b]++;changed();toast(`10 ${NM[a]} = 1 ${NM[b]}`);
+  }else{toast('Schiebe in die Spalte direkt daneben.');draw()}
+}
+/* Zeiger: tippen und ziehen */
+let P=null;
+const colAt=(x,y)=>{const e=document.elementFromPoint(x,y),c=e&&e.closest('#tafel .col');return c?+c.dataset.i:null};
+function hl(i){tafel.querySelectorAll('.col').forEach((c,k)=>c.classList.toggle('hl',k===i))}
+tafel.addEventListener('pointerdown',e=>{
+  const col=e.target.closest('.col');if(!col||e.button>0)return;
+  const dot=e.target.closest('.dot');
+  P={x:e.clientX,y:e.clientY,dot,i:+col.dataset.i,drag:false,g:null};
+  if(dot)e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  if(!P)return;
+  const d=Math.hypot(e.clientX-P.x,e.clientY-P.y);
+  if(!P.drag&&P.dot&&d>7&&rules().drag){
+    P.drag=true;P.g=document.createElement('div');P.g.className='dot ghost';document.body.appendChild(P.g);P.dot.classList.add('lift');
+  }
+  if(P.drag){P.g.style.transform=`translate(${e.clientX-17}px,${e.clientY-17}px)`;hl(colAt(e.clientX,e.clientY))}
+  else if(d>12)P.far=true;
+});
+function endP(e,cancel){
+  if(!P)return;const p=P;P=null;
+  if(p.g)p.g.remove();hl(-1);
+  if(cancel){draw();return}
+  if(p.drag){const t=colAt(e.clientX,e.clientY);if(t!==null&&t!==p.i)drop(p.i,t);else draw()}
+  else if(!p.far){p.dot?tapDot(p.i):tapCol(p.i)}
+}
+document.addEventListener('pointerup',e=>endP(e));
+document.addEventListener('pointercancel',e=>endP(e,true));
+tafel.addEventListener('keydown',e=>{const c=e.target.closest('.col');if(!c)return;
+  if(e.key==='Enter'||e.key===' '||e.key==='+'){e.preventDefault();tapCol(+c.dataset.i)}
+  if((e.key==='-'||e.key==='Backspace')&&counts[+c.dataset.i]){e.preventDefault();tapDot(+c.dataset.i)}});
+
+function changed(){draw();
+  if(mode==='build'){$('bFb').textContent='';refreshBuild()}
+  if(mode==='expert'){if(!eDone)setFb('eFb','');refreshExp()}
+}
+function setFb(id,msg,ok){const f=$(id);f.innerHTML=msg;f.className='fb'+(msg?(ok?' ok':' no'):'')}
+
+/* ---------- Modus: Ablesen ---------- */
+function genNum(L,leadMax=9){const c=Z();for(let k=0;k<L;k++){const i=6-L+k;c[i]=k===0?rnd(1,leadMax):(Math.random()<.28?0:rnd(1,9))}return c}
+function newRead(){
+  const L=level===1?rnd(3,4):level===2?rnd(5,6):rnd(4,6);
+  let c=genNum(L,level===3?8:9);
+  if(level===3){const i=rnd(Math.max(1,6-L),5);c[i]=rnd(10,13)}
+  counts=c;prev=Z();rTries=0;rDone=false;draw();
+  tafel.classList.remove('showDg');$('inRead').value='';setFb('rFb','');$('rSol').hidden=true;$('rNext').hidden=true;
+}
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;store.level=level;save();
+  $('lv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));streak=0;$('streak').textContent='';newRead()});
+$('fRead').addEventListener('submit',e=>{e.preventDefault();if(rDone){newRead();return}
+  const a=parse($('inRead').value),t=val(counts);
+  if(a===null){setFb('rFb','Tippe eine Zahl ein.');return}
+  if(a===t){rDone=true;streak++;tafel.classList.add('showDg');setFb('rFb',`Richtig! Das ist ${fmt(t)}.`,1);$('rNext').hidden=false;$('rSol').hidden=true;
+    $('streak').textContent=streak>1?`${streak} richtig hintereinander`:'';$('rNext').focus();return}
+  rTries++;streak=0;$('streak').textContent='';
+  const over=counts.some(x=>x>9),as=String(a),ts=String(t);let m;
+  if(over&&rTries===1)m='Achtung: In einer Spalte liegen mehr als 9 Plättchen. 10 davon sind so viel wie 1 Plättchen in der Spalte links daneben.';
+  else if(as.length!==ts.length)m=`Deine Zahl hat ${as.length} Stellen. Zähle noch einmal – leere Spalten bekommen eine 0!`;
+  else{const k=[...ts].findIndex((d,j)=>d!==as[j]);m=`Fast! Schau noch mal bei den ${NM[6-ts.length+k]}n.`}
+  setFb('rFb',m);if(rTries>=2)$('rSol').hidden=false;
+});
+$('rSol').onclick=()=>{rDone=true;tafel.classList.add('showDg');setFb('rFb',`Die Zahl heißt ${fmt(val(counts))}.`,1);$('rSol').hidden=true;$('rNext').hidden=false};
+$('rNext').onclick=newRead;
+
+/* ---------- Modus: Legen ---------- */
+function refreshBuild(){
+  const task=bSub==='task';
+  $('bTarget').hidden=!task;$('bCheck').hidden=!task;$('bShow').hidden=task;
+  $('bHelp').hidden=task&&sum(counts)>0;
+  tafel.classList.toggle('showDg',!task&&showNum);
+  $('bShow').textContent=showNum?'Zahl verstecken':'Zahl zeigen';
+  const n=$('bNum');n.hidden=task||!showNum;
+  if(!n.hidden)n.innerHTML=fmt(val(counts))+(counts.some(x=>x>9)?'<small>In einer Spalte liegen mehr als 9 Plättchen – du kannst bündeln!</small>':'');
+}
+function newTarget(){
+  const c=genNum(rnd(3,6));bTarget=val(c);$('bTarget').innerHTML=`Lege die Zahl <b>${fmt(bTarget)}</b>`;
+  counts=Z();draw();setFb('bFb','');$('bNew').hidden=true;refreshBuild();
+}
+$('bsub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSub=b.dataset.s;
+  $('bsub').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  if(bSub==='task')newTarget();else{counts=Z();draw();setFb('bFb','');$('bNew').hidden=true;refreshBuild()}});
+$('bShow').onclick=()=>{showNum=!showNum;refreshBuild()};
+$('bClear').onclick=()=>{counts=Z();changed()};
+$('bNew').onclick=newTarget;
+$('bCheck').onclick=()=>{
+  const v=val(counts);
+  if(v===bTarget){setFb('bFb',counts.some(x=>x>9)?'Richtig! Mit Bündeln schaffst du es auch mit weniger Plättchen.':'Richtig gelegt!',1);$('bNew').hidden=false;return}
+  const t=String(bTarget).padStart(6,'0');
+  const k=counts.some(x=>x>9)?-1:counts.findIndex((x,i)=>x!==+t[i]);
+  setFb('bFb',k<0?'Das passt noch nicht. Bündle zuerst und vergleiche dann Stelle für Stelle.':`Noch nicht. Schau noch mal bei den ${NM[k]}n.`);
+};
+
+/* ---------- Modus: Experte ---------- */
+const stars=n=>'★'.repeat(n);
+function loadTask(){
+  const T=TASKS[ei];eDone=false;tipN=0;found=new Set();
+  store.ei=ei;save();
+  $('eList').innerHTML=`Aufgabe ${ei+1} / ${TASKS.length}<span class="st">${stars(T.s)}</span>`;
+  $('eText').innerHTML=T.t+(solved.has(ei)?'<br><span class="done">✓ schon gelöst</span>':'');
+  counts=T.start?T.start.slice():Z();prev=T.start?counts.slice():Z();draw();
+  $('eTips').hidden=true;$('eTips').innerHTML='';$('eTip').hidden=false;
+  setFb('eFb','');$('eNext').hidden=true;$('eIn').value='';
+  $('eForm').hidden=T.type!=='count';$('eCheck').hidden=T.type==='count';
+  refreshExp();
+}
+function refreshExp(){
+  const T=TASKS[ei];let s='';
+  if(T.type==='move')s=`Verschoben: <b>${movedOf(counts,T.start)} von ${T.k}</b>`;
+  else s=`Plättchen: <b>${sum(counts)} von ${T.n}</b>`;
+  if(T.type!=='count')s+=` · Deine Zahl: <b>${fmt(val(counts))}</b>`;
+  if(T.goal==='all'&&found.size)s+=`<br>Gefunden: <b>${[...found].map(fmt).join(' und ')}</b>`;
+  $('eStatus').innerHTML=s;
+}
+const PRAISE=['Super getüftelt!','Klasse, Experte!','Stark gelöst!','Richtig – toll gemacht!'];
+function win(){
+  eDone=true;solved.add(ei);store.solved=[...solved];save();
+  setFb('eFb',PRAISE[rnd(0,PRAISE.length-1)],1);$('eNext').hidden=ei>=TASKS.length-1;$('eTip').hidden=true;
+  if(ei>=TASKS.length-1&&solved.size===TASKS.length)setFb('eFb','Alle 15 Sternchenaufgaben gelöst – du bist Stellenwert-Profi!',1);
+  refreshExp();
+}
+$('eCheck').onclick=()=>{
+  if(eDone)return;const T=TASKS[ei],n=val(counts);
+  if(T.type==='place'&&sum(counts)<T.n){setFb('eFb',`Lege alle ${T.n} Plättchen. Es fehlen noch ${T.n-sum(counts)}.`);return}
+  if(T.type==='move'){const m=movedOf(counts,T.start);
+    if(m===0){setFb('eFb','Verschiebe zuerst ein Plättchen.');return}
+    if(m>T.k){setFb('eFb',`Du hast mehr als ${T.k===1?'ein Plättchen':T.k+' Plättchen'} verschoben. Tippe auf „Neu starten“.`);return}}
+  const msg=T.cond?T.cond(counts,n,T.start?val(T.start):0):null;
+  if(msg){setFb('eFb',msg);return}
+  const S=sols(T);
+  if(T.goal==='any')return win();
+  if(T.goal==='all'){found.add(n);refreshExp();
+    if(found.size>=S.length)return win();
+    setFb('eFb',`Toll, ${fmt(n)} passt! Es gibt noch eine Lösung. Tippe auf „Neu starten“ und suche weiter.`,1);return}
+  const best=T.goal==='max'?Math.max(...S):Math.min(...S);
+  if(n===best)return win();
+  setFb('eFb',`${fmt(n)} passt zur Regel – aber es geht noch ${T.goal==='max'?'größer':'kleiner'}!`);
+};
+$('eForm').addEventListener('submit',e=>{e.preventDefault();if(eDone)return;
+  const T=TASKS[ei],a=parse($('eIn').value);
+  if(a===null){setFb('eFb','Tippe eine Anzahl ein.');return}
+  if(a===T.ans){setFb('eFb','');return win()}
+  setFb('eFb',a===15?'Hast du auch die Zahlen gezählt, bei denen beide Plättchen in derselben Spalte liegen?':a===6?'Und wenn die Plättchen in verschiedenen Spalten liegen?':a>T.ans?'Das sind zu viele. HT+ZT ist dieselbe Zahl wie ZT+HT – nicht doppelt zählen!':'Das sind noch nicht alle. Geh systematisch vor!');
+});
+$('eTip').onclick=()=>{const T=TASKS[ei];if(tipN>=T.tips.length)return;
+  $('eTips').innerHTML+=`<p>${T.tips[tipN++]}</p>`;$('eTips').hidden=false;
+  $('eTip').textContent=tipN<T.tips.length?'Noch ein Tipp':'Tipp';$('eTip').hidden=tipN>=T.tips.length};
+$('eReset').onclick=()=>{const T=TASKS[ei];if(eDone){loadTask();return}counts=T.start?T.start.slice():Z();prev=counts.slice();draw();setFb('eFb','');refreshExp()};
+$('eNext').onclick=$('eNextNav').onclick=()=>{ei=(ei+1)%TASKS.length;loadTask()};
+$('ePrev').onclick=()=>{ei=(ei+TASKS.length-1)%TASKS.length;loadTask()};
+$('eList').onclick=()=>{
+  $('ovGrid').innerHTML=TASKS.map((T,i)=>`<button data-i="${i}" class="${solved.has(i)?'solved':''}${i===ei?' cur':''}">${i+1}<small>${stars(T.s)}</small></button>`).join('');
+  $('ov').hidden=false;};
+$('ovGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ei=+b.dataset.i;$('ov').hidden=true;loadTask()});
+$('ovClose').onclick=()=>$('ov').hidden=true;
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))$('ov').hidden=true});
+
+/* ---------- Moduswechsel ---------- */
+function setMode(m){
+  saved[mode]=counts;mode=m;
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('tRead').hidden=$('bRead').hidden=m!=='read';
+  $('tBuild').hidden=$('bBuild').hidden=m!=='build';
+  $('tExp').hidden=$('bExp').hidden=m!=='expert';
+  tafel.classList.toggle('play',m!=='read');tafel.classList.remove('showDg');
+  if(m==='read'){counts=saved.read;prev=counts.slice();draw();if(rDone)tafel.classList.add('showDg')}
+  if(m==='build'){counts=saved.build;prev=counts.slice();draw();refreshBuild()}
+  if(m==='expert')loadTask();
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)setMode(b.dataset.m)});
+$('lv').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.l===level));
+newRead();saved.read=counts;
+}
+</script>
+</body>
+</html>
