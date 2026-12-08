@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lügen-Detektive – Arten von Lügen</title>
+<meta name="claude:search" content="Interaktive Lernseite für Grundschulkinder über vier Arten von Lügen: Höflichkeitslüge, Notlüge, schlimme Lüge und ungewollte Lüge. Im ersten Teil entdecken die Kinder die Arten an einem Tag mit Leo, im zweiten ordnen sie acht Fälle zum Lesen oder Nachspielen zu. Bunte Karten mit Emoji-Szenen, Sprechblasen und Sternen am Ende.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff8ec; --ink:#2b2a33; --soft:#6b6875; --card:#ffffff; --line:#eadfcb;
+    --h:#f6b93b;  --hBg:#fff3d6;   /* Höflichkeit */
+    --n:#4aa3df;  --nBg:#e3f2fc;   /* Not */
+    --s:#e8576b;  --sBg:#fde6e9;   /* Schlimm */
+    --u:#8e7cc3;  --uBg:#efeafa;   /* Ungewollt */
+    --ok:#3bb273; --okBg:#e4f6ec; --no:#e8576b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;font-size:20px;line-height:1.45}
+  main{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:2.1em;margin:.2em 0 .1em;font-weight:900;text-align:center}
+  h2{font-size:1.45em;margin:.2em 0 .5em;font-weight:900}
+  .sub{text-align:center;color:var(--soft);margin:0 0 1.2em}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 6px 0 var(--line)}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  button{font:inherit;cursor:pointer;border:none}
+  .btn{background:var(--ink);color:#fff;font-weight:900;padding:14px 28px;border-radius:999px;font-size:1em;box-shadow:0 4px 0 #000a;transition:transform .1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000a}
+  .btn.light{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+  .tag{display:inline-block;background:var(--ink);color:#fff;font-weight:900;font-size:.75em;padding:4px 14px;border-radius:999px;letter-spacing:.04em}
+
+  /* Szene */
+  .scene{font-size:4.2em;text-align:center;line-height:1.1;margin:.15em 0 .25em;letter-spacing:.08em}
+  .time{color:var(--soft);font-weight:700;text-align:center;font-size:.9em}
+  .story{text-align:center;margin:.3em auto .8em;max-width:620px}
+  .bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:12px 20px;font-weight:900;font-size:1.15em;display:inline-block;margin:6px auto 4px}
+  .bubble:after{content:"";position:absolute;left:34px;bottom:-16px;border:9px solid transparent;border-top-color:var(--ink)}
+  .truth{font-size:.9em;color:var(--soft);margin-top:14px}
+  .truth b{color:var(--s)}
+  .question{font-weight:900;text-align:center;margin:18px 0 12px;font-size:1.1em}
+
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.choices{grid-template-columns:1fr}.scene{font-size:3.2em}}
+  .choice{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 16px;text-align:left;display:flex;gap:12px;align-items:center;font-size:.95em;font-weight:700;box-shadow:0 4px 0 var(--line);transition:transform .1s}
+  .choice:hover{border-color:var(--ink)}
+  .choice .ic{font-size:1.8em;flex:0 0 auto}
+  .choice.right{background:var(--okBg);border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+  .choice.wrong{background:#fff;border-color:var(--no);animation:shake .35s}
+  .choice:disabled{cursor:default}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  .feedback{margin-top:16px;border-radius:18px;padding:14px 18px;font-weight:700;text-align:center}
+  .feedback.ok{background:var(--okBg)}
+  .feedback.no{background:#fff0f2}
+
+  /* Sammel-Leiste */
+  .collect{display:flex;gap:10px;justify-content:center;margin:0 0 18px;flex-wrap:wrap}
+  .slot{width:150px;min-height:74px;border:3px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:var(--line);font-size:.8em;text-align:center;padding:6px}
+  .slot .big{font-size:1.9em;line-height:1}
+  .slot.found{border-style:solid;color:var(--ink);animation:pop .4s}
+  @keyframes pop{50%{transform:scale(1.12)}}
+
+  .found-h{border-color:var(--h);background:var(--hBg)}
+  .found-n{border-color:var(--n);background:var(--nBg)}
+  .found-s{border-color:var(--s);background:var(--sBg)}
+  .found-u{border-color:var(--u);background:var(--uBg)}
+
+  /* Entdeckung */
+  .reveal{margin-top:16px;border-radius:20px;padding:16px 18px;text-align:center;border:3px solid}
+  .reveal .name{font-size:1.35em;font-weight:900}
+
+  /* Übersicht */
+  .overview{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 18px}
+  @media(max-width:600px){.overview{grid-template-columns:1fr}}
+  .ov{border:3px solid;border-radius:18px;padding:14px 16px}
+  .ov .name{font-weight:900;font-size:1.1em}
+  .ov .ic{font-size:1.6em;margin-right:6px}
+  .merke{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 18px;font-weight:700}
+
+  /* Teil 2 */
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+  .dots{display:flex;gap:6px}
+  .dot{width:16px;height:16px;border-radius:50%;background:var(--line)}
+  .dot.done{background:var(--ok)}
+  .dot.now{background:var(--ink)}
+  .play{background:#fff7e0;border-radius:16px;padding:10px 16px;font-size:.85em;margin:10px auto 0;max-width:620px;text-align:center}
+  .types{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:700px){.types{grid-template-columns:1fr 1fr}}
+  .type{border:3px solid;border-radius:18px;padding:12px 6px;font-weight:900;font-size:.85em;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 #0001;transition:transform .1s}
+  .type .ic{font-size:2em}
+  .type:hover{transform:translateY(-2px)}
+  .type.wrong{animation:shake .35s;opacity:.45}
+  .t-h{border-color:var(--h);background:var(--hBg)}
+  .t-n{border-color:var(--n);background:var(--nBg)}
+  .t-s{border-color:var(--s);background:var(--sBg)}
+  .t-u{border-color:var(--u);background:var(--uBg)}
+  .helpbtn{background:none;color:var(--soft);font-weight:700;text-decoration:underline;font-size:.85em}
+  .helpbox{margin-top:12px;font-size:.85em}
+  .helpbox div{margin:4px 0}
+  .stars{font-size:2.6em;letter-spacing:.1em}
+  .award{font-size:5em}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===================== START ===================== -->
+  <section id="start" class="card center">
+    <div class="award">🕵️</div>
+    <h1>Lügen-Detektive</h1>
+    <p class="sub">Nicht jede Lüge ist gleich. Findet heraus, warum!</p>
+    <button class="btn" onclick="startPart1()">Los geht's ▶</button>
+  </section>
+
+  <!-- ===================== TEIL 1 ===================== -->
+  <section id="part1" class="hidden">
+    <h1>Teil 1: Ein Tag mit Leo</h1>
+    <p class="sub">Leo sagt heute 4-mal etwas, das <b>nicht stimmt</b>.<br>Findet heraus: <b>Warum</b> sagt er das?</p>
+
+    <div class="collect" id="collect"></div>
+
+    <div class="card" id="p1card">
+      <div class="time" id="p1time"></div>
+      <div class="scene" id="p1scene"></div>
+      <div class="story" id="p1story"></div>
+      <div class="question">Warum sagt Leo das?</div>
+      <div class="choices" id="p1choices"></div>
+      <div id="p1feedback"></div>
+    </div>
+  </section>
+
+  <!-- ===================== ÜBERSICHT ===================== -->
+  <section id="overview" class="hidden">
+    <div class="card">
+      <div class="center"><div class="award">🎉</div>
+      <h2>Ihr habt 4 Arten von Lügen entdeckt!</h2></div>
+      <div class="overview" id="ovGrid"></div>
+      <div class="merke">💡 <b>Merke:</b> Nicht alle Lügen sind gleich. Manche helfen, andere machen Probleme. Ehrlich sein ist oft die bessere Wahl!</div>
+      <p class="center" style="margin-top:22px"><button class="btn" onclick="startPart2()">Weiter zu Teil 2 ▶</button></p>
+    </div>
+  </section>
+
+  <!-- ===================== TEIL 2 ===================== -->
+  <section id="part2" class="hidden">
+    <h1>Teil 2: Detektiv-Fälle</h1>
+    <p class="sub">Lest den Fall oder spielt ihn nach. Welche Lüge ist das?</p>
+
+    <div class="card">
+      <div class="topbar">
+        <span class="tag" id="p2count"></span>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="scene" id="p2scene"></div>
+      <div class="story" id="p2story"></div>
+      <div class="play" id="p2play"></div>
+      <div class="question">Welche Lüge ist das?</div>
+      <div class="types" id="p2types"></div>
+      <div id="p2feedback"></div>
+      <div class="center" style="margin-top:10px">
+        <button class="helpbtn" onclick="toggleHelp()">🔍 Hilfe anzeigen</button>
+        <div class="helpbox hidden" id="helpbox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ENDE ===================== -->
+  <section id="end" class="hidden">
+    <div class="card center">
+      <div class="award">🏅</div>
+      <h2>Super, ihr seid echte Lügen-Detektive!</h2>
+      <div class="stars" id="stars"></div>
+      <p id="endText"></p>
+      <div class="merke" style="text-align:left">💡 <b>Merke:</b> Nicht alle Lügen sind gleich. Manche helfen, andere machen Probleme. Ehrlich sein ist oft die bessere Wahl!</div>
+      <p style="margin-top:22px"><button class="btn light" onclick="location.reload()">↺ Nochmal von vorn</button></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ---------- Die vier Arten ---------- */
+const TYPES = {
+  h:{ic:"💛", name:"Höflichkeitslüge", reason:"Damit sich jemand nicht schlecht fühlt.", def:"Man sagt etwas Nettes, um niemanden traurig zu machen."},
+  n:{ic:"🏃", name:"Notlüge",          reason:"Um schnell aus einer blöden Lage rauszukommen.", def:"Man sagt etwas, um schnell aus einer schwierigen Lage zu kommen."},
+  s:{ic:"🙈", name:"Schlimme Lüge",    reason:"Um etwas zu verheimlichen, das er angestellt hat.", def:"Man lügt, um sich zu schützen oder etwas zu verheimlichen."},
+  u:{ic:"🤷", name:"Ungewollte Lüge",  reason:"Er wusste gar nicht, dass es falsch ist.", def:"Man sagt etwas Falsches, ohne es zu wissen."}
+};
+const ORDER = ["h","n","s","u"];
+
+/* ---------- Teil 1: Leos Tag ---------- */
+const P1 = [
+  { time:"🕗 Morgens", scene:"🧒🚶‍♂️🏫⏰",
+    text:"Leo trödelt auf dem Schulweg. Er kommt zu spät.",
+    say:"Der Bus hatte Verspätung!", truth:"Der Bus war <b>pünktlich</b>.",
+    answer:"n", why:"Leo will nur schnell aus der unangenehmen Lage raus." },
+  { time:"🕙 In der Pause", scene:"👧🖼️🧒",
+    text:"Mia zeigt Leo stolz ihr Bild. Leo findet es nicht schön.",
+    say:"Dein Bild sieht toll aus!", truth:"Leo <b>mag</b> das Bild eigentlich <b>nicht</b>.",
+    answer:"h", why:"Leo will nicht, dass Mia traurig ist." },
+  { time:"🕛 Mittags", scene:"🧒⚽💥🪟",
+    text:"Leo schießt den Ball gegen das Fenster. Es geht kaputt. Die Lehrerin fragt, wer das war.",
+    say:"Ich war das nicht!", truth:"Leo <b>war es</b> doch.",
+    answer:"s", why:"Leo will verheimlichen, was er angestellt hat." },
+  { time:"🕒 Nachmittags", scene:"🧒💬👦📅",
+    text:"Leo hat auf dem Schulhof etwas gehört. Er erzählt es seinem Freund weiter.",
+    say:"Morgen ist schulfrei!", truth:"Am nächsten Tag ist <b>doch Schule</b>. Leo hat es aber wirklich geglaubt.",
+    answer:"u", why:"Leo wusste gar nicht, dass es falsch ist." }
+];
+
+let p1i = 0;
+const found = new Set();
+
+function show(id){ ["start","part1","overview","part2","end"].forEach(s=>document.getElementById(s).classList.toggle("hidden", s!==id)); window.scrollTo({top:0,behavior:"smooth"}); }
+
+function renderCollect(){
+  const c = document.getElementById("collect"); c.innerHTML="";
+  ORDER.forEach(k=>{
+    const d=document.createElement("div");
+    if(found.has(k)){ d.className="slot found found-"+k; d.innerHTML=`<span class="big">${TYPES[k].ic}</span>${TYPES[k].name}`; }
+    else { d.className="slot"; d.innerHTML=`<span class="big">?</span>`; }
+    c.appendChild(d);
+  });
+}
+
+function startPart1(){ p1i=0; found.clear(); show("part1"); renderCollect(); renderP1(); }
+
+function renderP1(){
+  const s=P1[p1i];
+  document.getElementById("p1time").textContent = s.time + "  ·  Situation " + (p1i+1) + " von 4";
+  document.getElementById("p1scene").textContent = s.scene;
+  document.getElementById("p1story").innerHTML = `<p>${s.text}</p><div>Leo sagt:</div><div class="bubble">„${s.say}“</div><div class="truth">Aber: ${s.truth}</div>`;
+  const ch = document.getElementById("p1choices"); ch.innerHTML="";
+  ORDER.forEach(k=>{
+    const b=document.createElement("button");
+    b.className="choice"; b.innerHTML=`<span class="ic">${TYPES[k].ic}</span><span>${TYPES[k].reason}</span>`;
+    b.onclick=()=>pickP1(k,b);
+    ch.appendChild(b);
+  });
+  document.getElementById("p1feedback").innerHTML="";
+}
+
+function pickP1(k,btn){
+  const s=P1[p1i], fb=document.getElementById("p1feedback");
+  if(k===s.answer){
+    document.querySelectorAll("#p1choices .choice").forEach(b=>b.disabled=true);
+    btn.classList.add("right");
+    found.add(k); renderCollect();
+    const t=TYPES[k];
+    const last = p1i===P1.length-1;
+    fb.innerHTML = `<div class="reveal found-${k}">✅ Genau! ${s.why}<br><br>Diese Lüge heißt:<div class="name">${t.ic} ${t.name}</div>
+      <p style="margin:14px 0 0"><button class="btn" onclick="${last?'showOverview()':'nextP1()'}">${last?'Alle ansehen ▶':'Weiter ▶'}</button></p></div>`;
+  } else {
+    btn.classList.add("wrong"); btn.disabled=true;
+    fb.innerHTML = `<div class="feedback no">🤔 Hmm, nicht ganz. Lies nochmal: <b>Was stimmt wirklich?</b></div>`;
+  }
+}
+function nextP1(){ p1i++; renderP1(); }
+
+function showOverview(){
+  const g=document.getElementById("ovGrid"); g.innerHTML="";
+  ORDER.forEach(k=>{
+    const t=TYPES[k];
+    g.innerHTML += `<div class="ov found-${k}"><div class="name"><span class="ic">${t.ic}</span>${t.name}</div><div>${t.def}</div></div>`;
+  });
+  show("overview");
+}
+
+/* ---------- Teil 2: Fälle ---------- */
+const P2 = [
+  { scene:"👵🧶🧥🧒", text:"Oma hat dir einen Pulli gestrickt. Er kratzt fürchterlich.", say:"Der ist super schön, danke Oma!",
+    play:"Oma 👵 und Kind 🧒", answer:"h", why:"Du willst Oma nicht traurig machen." },
+  { scene:"🧒🐕📄❓", text:"Du hast deine Hausaufgaben vergessen. Die Lehrerin fragt danach.", say:"Mein Hund hat sie gefressen!",
+    play:"Lehrerin 👩‍🏫 und Kind 🧒", answer:"n", why:"Du willst schnell aus der blöden Lage raus." },
+  { scene:"🧒💥🏺🐈", text:"Du hast Mamas Lieblingsvase umgestoßen. Mama kommt rein.", say:"Das war bestimmt die Katze!",
+    play:"Mama 👩 und Kind 🧒", answer:"s", why:"Du verheimlichst, was du angestellt hast – und die Katze bekommt die Schuld." },
+  { scene:"👦🐋💭🐟", text:"Tim erzählt in der Klasse etwas über Wale. Er glaubt das wirklich.", say:"Ein Wal ist ein Fisch!",
+    play:"Tim 👦 und die Klasse 🧑‍🤝‍🧑", answer:"u", why:"Tim weiß nicht, dass es falsch ist. (Wale sind Säugetiere!)" },
+  { scene:"👧✂️💇‍♀️🧒", text:"Deine Freundin hat eine neue Frisur. Sie gefällt dir nicht so.", say:"Sieht echt cool aus!",
+    play:"Freundin 👧 und Kind 🧒", answer:"h", why:"Du willst nicht, dass deine Freundin sich schlecht fühlt." },
+  { scene:"🧒🍪🫙👨", text:"Du hast heimlich Kekse aus der Dose gegessen. Papa fragt, wo die Kekse sind.", say:"Ich hab keine genommen!",
+    play:"Papa 👨 und Kind 🧒", answer:"s", why:"Du willst verheimlichen, dass du die Kekse genommen hast." },
+  { scene:"📞👩‍🦳🧒🎮", text:"Tante Gisela ruft an und will lange reden. Du willst lieber spielen.", say:"Ich muss jetzt leider Hausaufgaben machen.",
+    play:"Tante 👩‍🦳 und Kind 🧒", answer:"n", why:"Du willst schnell aus dem langen Gespräch raus." },
+  { scene:"👧🎬🕒❌", text:"Lea hat die Uhrzeit auf dem Kinoplakat falsch gelesen.", say:"Der Film fängt um 3 Uhr an!",
+    play:"Lea 👧 und Freund 👦", answer:"u", why:"Lea hat sich verlesen. Sie wollte gar nicht lügen." }
+];
+const HINT = {
+  h:"Tipp: Will jemand die <b>Gefühle</b> eines anderen schonen?",
+  n:"Tipp: Will jemand nur <b>schnell raus</b> aus einer unangenehmen Lage?",
+  s:"Tipp: Hat jemand etwas <b>angestellt</b> und will es verstecken?",
+  u:"Tipp: <b>Weiß</b> die Person überhaupt, dass es falsch ist?"
+};
+
+let p2i=0, score=0, firstTry=true;
+
+function startPart2(){ p2i=0; score=0; show("part2"); renderP2(); }
+
+function renderP2(){
+  const c=P2[p2i]; firstTry=true;
+  document.getElementById("p2count").textContent = "Fall " + (p2i+1) + " von " + P2.length;
+  document.getElementById("dots").innerHTML = P2.map((_,i)=>`<span class="dot ${i<p2i?'done':i===p2i?'now':''}"></span>`).join("");
+  document.getElementById("p2scene").textContent = c.scene;
+  document.getElementById("p2story").innerHTML = `<p>${c.text}</p><div class="bubble">„${c.say}“</div>`;
+  document.getElementById("p2play").innerHTML = `🎭 <b>Zum Nachspielen:</b> ${c.play}`;
+  const t=document.getElementById("p2types"); t.innerHTML="";
+  ORDER.forEach(k=>{
+    const b=document.createElement("button");
+    b.className="type t-"+k; b.innerHTML=`<span class="ic">${TYPES[k].ic}</span>${TYPES[k].name}`;
+    b.onclick=()=>pickP2(k,b);
+    t.appendChild(b);
+  });
+  document.getElementById("p2feedback").innerHTML="";
+  document.getElementById("helpbox").classList.add("hidden");
+}
+
+function pickP2(k,btn){
+  const c=P2[p2i], fb=document.getElementById("p2feedback");
+  if(k===c.answer){
+    if(firstTry) score++;
+    document.querySelectorAll("#p2types .type").forEach(b=>{b.disabled=true; if(b!==btn) b.style.opacity=.35;});
+    const last=p2i===P2.length-1;
+    fb.innerHTML = `<div class="reveal found-${k}">✅ Richtig: <span class="name">${TYPES[k].ic} ${TYPES[k].name}</span><br>${c.why}
+      <p style="margin:14px 0 0"><button class="btn" onclick="${last?'showEnd()':'nextP2()'}">${last?'Fertig ▶':'Nächster Fall ▶'}</button></p></div>`;
+  } else {
+    firstTry=false; btn.classList.add("wrong"); btn.disabled=true;
+    fb.innerHTML = `<div class="feedback no">🤔 Noch nicht. ${HINT[c.answer]}</div>`;
+  }
+}
+function nextP2(){ p2i++; renderP2(); }
+
+function toggleHelp(){
+  const h=document.getElementById("helpbox");
+  h.innerHTML = ORDER.map(k=>`<div>${TYPES[k].ic} <b>${TYPES[k].name}:</b> ${TYPES[k].def}</div>`).join("");
+  h.classList.toggle("hidden");
+}
+
+function showEnd(){
+  const n=P2.length, st=Math.round(score/n*5);
+  document.getElementById("stars").textContent = "⭐".repeat(st) + "☆".repeat(5-st);
+  document.getElementById("endText").innerHTML = `Ihr habt <b>${score} von ${n}</b> Fällen beim ersten Versuch gelöst.`;
+  show("end");
+}
+</script>
+</body>
+</html>
