@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unser Klassenpanda</title>
+<meta name="claude:search" content="Eine Belohnungs-App für die Lerntheke auf dem Klassen-Tablet. Kinder tippen ihre Nummer von 1 bis 21, wählen ihr fertiges Arbeitsblatt. Ein Fingertipp auf das fertige Arbeitsblatt gibt einen Sticker, und der gemeinsame Klassenpanda lernt bei bestimmten Zielen neue Tricks. Mit Lehrkraft-Bereich hinter einer PIN.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE: fröhlich, kindgerecht, ruhig genug für den Unterricht
+   IDEA: ein Bambus-Gehege mit Sticker-Sammelheft
+   PICTURE: großer Klassenpanda, der Zubehör sammelt
+   COLOUR and TYPE: Bambusgrün, Pandaschwarz, Koralle als Akzent; Fredoka
+   LAYOUT: links der Panda mit Fortschritt, rechts die Nummern 1–21 */
+:root{color-scheme:light dark;--bg:light-dark(#eaf4df,#122019);--card:light-dark(#ffffff,#1c2c23);--ink:light-dark(#1b2a1f,#eef5ea);--soft:light-dark(#5d6f60,#a9bcad);--line:light-dark(#cfe0c2,#2d4337);--bam:#4f9d2f;--bam2:light-dark(#cfe8b8,#2a4a2b);--coral:#ff6b4a;--gold:#f4b400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2.4vw,28px) max(3vw,14px) 70px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px)}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border-radius:28px;padding:20px 22px 22px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;gap:12px}
+.stage h1{font-size:clamp(30px,3.6vw,44px);font-weight:700}
+.fig{position:relative;background:radial-gradient(circle at 50% 75%,var(--bam2),transparent 62%);border-radius:22px;display:grid;place-items:center;min-height:260px}
+.fig svg{width:min(100%,330px);height:auto;overflow:visible}
+.bar{height:22px;border-radius:99px;background:var(--bam2);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bam),#7cc455);border-radius:99px;transition:width .8s}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:16px}
+.meta b{color:var(--ink);font-weight:600}
+.ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ms div{border-radius:14px;padding:7px 6px;text-align:center;font-size:14px;line-height:1.2;background:var(--bg);color:var(--soft);border:2px dashed var(--line)}
+.ms div.on{background:#fff4cc;color:#5a4500;border:2px solid var(--gold)}
+.ms small{display:block;font-size:13px;opacity:.85}
+.pick{display:flex;flex-direction:column;gap:12px}
+.pick h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+.pick p{margin:0;color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.num{aspect-ratio:1;border-radius:22px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:34px;font-weight:600;display:grid;place-items:center;position:relative;transition:transform .1s}
+.num:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.num .dots{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.num .dots span{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.num .dots span.on{background:var(--bam)}
+.teach{position:fixed;right:14px;bottom:12px;background:var(--card);border-radius:99px;padding:8px 16px;font-size:14px;color:var(--soft);box-shadow:0 2px 0 var(--line)}
+.status{position:fixed;left:14px;bottom:14px;font-size:13px;color:var(--soft)}
+</style>
+</head>
+<body>
+<template id="tpl">
+<main class="wrap">
+  <section class="stage">
+    <h1>Unser Klassenpanda</h1>
+    <div class="fig" id="fig">
+      <svg viewBox="0 0 300 330" id="panda" role="img" aria-label="Der Klassenpanda">
+        <defs>
+          <radialGradient id="fur" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"></stop><stop offset="1" stop-color="#e4e7ea"></stop></radialGradient>
+        </defs>
+        <ellipse cx="150" cy="312" rx="105" ry="12" fill="#000" opacity=".12"></ellipse>
+        <g id="pbody">
+          <g id="acc-cape" style="display:none"><path d="M78 180 Q150 150 222 180 L250 300 Q150 320 50 300 Z" fill="#6c4ad6"></path><path d="M78 180 Q150 150 222 180 L232 205 Q150 180 68 205Z" fill="#8a6cf0"></path></g>
+          <ellipse cx="108" cy="290" rx="34" ry="24" fill="#1c1c1e"></ellipse><ellipse cx="192" cy="290" rx="34" ry="24" fill="#1c1c1e"></ellipse>
+          <ellipse cx="150" cy="225" rx="82" ry="76" fill="url(#fur)" stroke="#1c1c1e" stroke-width="3"></ellipse>
+          <ellipse cx="150" cy="238" rx="48" ry="44" fill="#f2f3f5"></ellipse>
+          <path d="M76 196 Q52 230 72 262 Q88 276 100 258 Q96 228 106 206Z" fill="#1c1c1e"></path>
+          <g id="acc-bamboo" style="display:none">
+            <rect x="60" y="150" width="13" height="150" rx="6" fill="#5aa83b" transform="rotate(-12 66 225)"></rect>
+            <path d="M58 170 l22 -4 M54 205 l22 -4 M50 240 l22 -4" stroke="#3d7d22" stroke-width="3" transform="rotate(-12 66 225)"></path>
+            <path d="M62 158 Q40 140 30 150 Q46 162 62 160Z M66 154 Q70 128 88 126 Q82 146 68 156Z" fill="#7cc455"></path>
+          </g>
+          <g id="rarm"><path d="M224 196 Q250 228 230 262 Q214 276 202 258 Q206 228 196 206Z" fill="#1c1c1e"></path></g>
+          <g id="acc-scarf" style="display:none"><path d="M92 178 Q150 206 208 178 L212 196 Q150 226 88 196Z" fill="#e8413c"></path><path d="M180 196 l16 52 l-18 4 l-10 -50Z" fill="#c9302c"></path></g>
+          <g id="head">
+            <circle cx="88" cy="62" r="25" fill="#1c1c1e"></circle><circle cx="212" cy="62" r="25" fill="#1c1c1e"></circle>
+            <circle cx="150" cy="118" r="76" fill="url(#fur)" stroke="#1c1c1e" stroke-width="3"></circle>
+            <ellipse cx="120" cy="116" rx="19" ry="26" fill="#1c1c1e" transform="rotate(28 120 116)"></ellipse>
+            <ellipse cx="180" cy="116" rx="19" ry="26" fill="#1c1c1e" transform="rotate(-28 180 116)"></ellipse>
+            <g id="eyes"><circle cx="122" cy="112" r="8" fill="#fff"></circle><circle cx="178" cy="112" r="8" fill="#fff"></circle><circle cx="124" cy="113" r="4.5" fill="#1c1c1e"></circle><circle cx="176" cy="113" r="4.5" fill="#1c1c1e"></circle></g>
+            <circle cx="104" cy="146" r="10" fill="#ffb3b3" opacity=".7"></circle><circle cx="196" cy="146" r="10" fill="#ffb3b3" opacity=".7"></circle>
+            <path d="M139 140 Q150 134 161 140 Q156 152 150 153 Q144 152 139 140Z" fill="#1c1c1e"></path>
+            <path d="M150 153 v8 M150 161 Q140 170 132 163 M150 161 Q160 170 168 163" stroke="#1c1c1e" stroke-width="3" fill="none" stroke-linecap="round"></path>
+            <g id="acc-glasses" style="display:none"><rect x="98" y="98" width="46" height="30" rx="12" fill="#1f2a44"></rect><rect x="156" y="98" width="46" height="30" rx="12" fill="#1f2a44"></rect><path d="M144 110 h12 M98 108 l-22 -8 M202 108 l22 -8" stroke="#1f2a44" stroke-width="5" stroke-linecap="round"></path><path d="M106 104 l12 0" stroke="#7fb2ff" stroke-width="4" stroke-linecap="round"></path><path d="M164 104 l12 0" stroke="#7fb2ff" stroke-width="4" stroke-linecap="round"></path></g>
+            <g id="acc-hat" style="display:none"><path d="M150 -4 L186 56 Q150 66 114 56Z" fill="#ff6b4a"></path><path d="M134 30 l38 0 M126 44 l52 0" stroke="#ffd34d" stroke-width="5"></path><circle cx="150" cy="-6" r="10" fill="#ffd34d"></circle></g>
+            <g id="acc-crown" style="display:none"><path d="M104 56 L110 14 L132 38 L150 6 L168 38 L190 14 L196 56Z" fill="#f4b400" stroke="#b88400" stroke-width="3" stroke-linejoin="round"></path><circle cx="150" cy="40" r="7" fill="#e8413c"></circle><circle cx="124" cy="46" r="5" fill="#3d8bfd"></circle><circle cx="176" cy="46" r="5" fill="#3d8bfd"></circle></g>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="barfill" style="width:0"></i></div>
+    <div class="meta"><span><b id="total">0</b> von <span id="max">168</span> Blättern geschafft</span><span id="next"></span></div>
+    <div class="ms" id="ms"></div>
+  </section>
+  <section class="pick">
+    <h2>Fertig mit einem Blatt?</h2>
+    <p>Tippe auf deine Nummer.</p>
+    <div class="nums" id="nums"></div>
+  </section>
+</main>
+<button class="teach" id="teachBtn">Lehrkraft</button>
+<div class="status" id="status"></div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,25,15,.55);display:none;place-items:center;padding:14px;z-index:5}
+.ov.show{display:grid}
+.dlg{background:var(--card);border-radius:28px;width:min(760px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:22px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg h2{font-size:clamp(26px,3.2vw,36px);font-weight:600;margin-bottom:6px}
+.dlg p{margin:0 0 12px;color:var(--soft)}
+.x{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;background:var(--bg);font-size:26px;line-height:1}
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,90px));gap:10px;margin:4px 0 16px}
+.album svg{width:100%;height:auto}
+.sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.sheets{grid-template-columns:minmax(0,1fr)}}
+.sh{display:flex;align-items:center;gap:14px;text-align:left;background:var(--bg);border-radius:20px;padding:14px;min-height:96px;box-shadow:0 3px 0 var(--line)}
+.sh svg{width:62px;height:62px;flex:none}
+.sh b{display:block;font-weight:600;font-size:21px;line-height:1.15}
+.sh small{color:var(--soft);font-size:14px}
+.sh[disabled]{opacity:.55;cursor:default;box-shadow:none}
+.slots{display:flex;justify-content:center;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.slots span{width:52px;height:62px;border-radius:14px;border:3px solid var(--line);display:grid;place-items:center;font-size:34px;font-weight:700;background:var(--bg)}
+.slots span.cur{border-color:var(--coral)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.kb{display:flex;flex-direction:column;gap:7px;align-items:center}
+.kb div{display:flex;gap:6px;justify-content:center;width:100%}
+.kb button{flex:1 1 0;max-width:58px;height:54px;border-radius:12px;background:var(--bg);box-shadow:0 3px 0 var(--line);font-size:22px;font-weight:600}
+.kb button.wide{max-width:150px;flex:2 1 0;font-size:18px}
+.kb button.go{background:var(--bam);color:#fff;box-shadow:0 3px 0 #2f6c18}
+.msg{min-height:26px;text-align:center;color:var(--coral);font-weight:500;margin-top:6px}
+.win{text-align:center}
+.win .big svg{width:min(190px,50vw);height:auto;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+.news{margin:12px auto 4px;max-width:460px;background:#fff4cc;color:#5a4500;border:2px solid var(--gold);border-radius:18px;padding:10px 14px;font-weight:500}
+.btn{border-radius:16px;padding:12px 22px;min-height:52px;font-size:19px;font-weight:600;background:var(--bam);color:#fff;box-shadow:0 3px 0 #2f6c18}
+.btn.alt{background:var(--bg);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn.red{background:#d93b2b;box-shadow:0 3px 0 #8f2116}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#panda.wave #rarm{transform-origin:206px 206px;animation:wave 1.1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}
+#panda.dance #pbody{transform-origin:150px 310px;animation:dance 1.4s ease-in-out infinite}
+@keyframes dance{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
+.pin{font-size:30px;letter-spacing:12px;text-align:center;min-height:44px}
+.grid{overflow-x:auto}
+.grid table{border-collapse:collapse;width:100%;font-size:15px}
+.grid th,.grid td{border:1px solid var(--line);padding:4px;text-align:center}
+.grid td button{width:34px;height:34px;border-radius:8px;background:var(--bg);font-size:18px}
+.grid td button.on{background:var(--bam);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;font-size:15px;margin:10px 0}
+.codes b{letter-spacing:1px}
+</style>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="conf" id="conf"></div>
+</template>
+<script type="application/json" id="state">{"v":2,"rid":"r1","pin":"1234","done":{"1":[1]}}</script>
+<script id="main">
+{
+const KIDS = 21;
+const SHEETS = [
+  { id: 1, t: "Schriftlich rechnen", a: "Addieren und Subtrahieren", badge: "Rechen-Profi", sym: "+", col: "#ff6b4a" },
+  { id: 2, t: "Nachbarzahlen und Runden", a: "Vorder- und Rückseite", badge: "Rundungs-Held", sym: "≈", col: "#9b59b6" },
+  { id: 3, t: "Zahlenstrahl", a: "Vorder- und Rückseite", badge: "Strahl-Entdecker", sym: "line", col: "#00a6a6" },
+  { id: 4, t: "Diagramme", a: "Vorder- und Rückseite", badge: "Diagramm-Meister", sym: "cols", col: "#e67e22" },
+];
+const MAX = KIDS * SHEETS.length;
+const MS = [
+  { n: 3, name: "Schal", acc: "scarf" }, { n: 8, name: "Sonnenbrille", acc: "glasses" },
+  { n: 15, name: "Bambus", acc: "bamboo" }, { n: 25, name: "Partyhut", acc: "hat" },
+  { n: 38, name: "Winken", acc: "wave" }, { n: 50, name: "Krone", acc: "crown" },
+  { n: 65, name: "Umhang", acc: "cape" }, { n: MAX, name: "Tanzparty", acc: "dance" },
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- Zustand ----------
+const HEAD = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Unser Klassenpanda</title>\n<meta name="claude:search" content="' + esc(document.querySelector('meta[name="claude:search"]').getAttribute("content")) + '">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">';
+const SRC = { css: $("css").textContent, tpl: $("tpl").innerHTML, main: $("main").textContent };
+let st;
+try { st = JSON.parse($("state").textContent); } catch (e) { st = { v: 1, rid: "r1", pin: "1234", done: {} }; }
+st.done = st.done || {};
+if ((st.v || 1) < 2) { for (const k in st.done) st.done[k] = [...new Set(st.done[k].map((x) => Math.ceil(x / 2)))]; st.v = 2; }
+const LK = "klassenpanda-v2";
+try {
+  const loc = JSON.parse(localStorage.getItem(LK) || "null");
+  if (loc && loc.rid === st.rid) for (const k in loc.done) st.done[k] = [...new Set([...(st.done[k] || []), ...loc.done[k]])].filter((x) => SHEETS.some((s) => s.id === x));
+} catch (e) {}
+let art = null;
+const saveLocal = () => { try { localStorage.setItem(LK, JSON.stringify({ rid: st.rid, done: st.done })); } catch (e) {} };
+
+function buildDoc() {
+  const json = JSON.stringify(st).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n" + HEAD + "\n<style id=\"css\">" + SRC.css + "</style>\n</head>\n<body>\n<template id=\"tpl\">" + SRC.tpl +
+    "</template>\n<script type=\"application/json\" id=\"state\">" + json + "<\/script>\n<script id=\"main\">" + SRC.main + "<\/script>\n</body>\n</html>\n";
+}
+let saving = false;
+async function save() {
+  saveLocal();
+  if (!art || saving) return;
+  saving = true; setStatus("Wird gespeichert …");
+  try { await art.publish(buildDoc()); setStatus("Gespeichert"); }
+  catch (e) { setStatus(e && /conflict/i.test(String(e.message || e)) ? "Gleichzeitig geändert – bitte nochmal" : "Nur auf diesem Tablet gespeichert"); }
+  saving = false;
+}
+function setStatus(t) { $("status").textContent = t; }
+
+// ---------- Aufbau ----------
+document.body.prepend($("tpl").content.cloneNode(true));
+const total = () => Object.values(st.done).reduce((a, l) => a + l.length, 0);
+const reached = (n) => MS.filter((m) => n >= m.n);
+
+function badgeSVG(s, on = true) {
+  const c = on ? s.col : "#b9c4bb";
+  let g = "";
+  if (s.sym === "line") g = '<path d="M20 52h60M26 46v12M38 48v8M50 44v16M62 48v8M74 46v12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
+  else if (s.sym === "arrow") g = '<path d="M18 52h56" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M70 42l14 10-14 10z" fill="#fff"/><path d="M44 26v18" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M36 34l8 10 8-10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  else if (s.sym === "bars") g = '<rect x="26" y="26" width="34" height="10" rx="3" fill="#fff"/><rect x="26" y="42" width="48" height="10" rx="3" fill="#fff"/><rect x="26" y="58" width="22" height="10" rx="3" fill="#fff"/>';
+  else if (s.sym === "cols") g = '<rect x="24" y="44" width="12" height="28" rx="3" fill="#fff"/><rect x="44" y="26" width="12" height="46" rx="3" fill="#fff"/><rect x="64" y="36" width="12" height="36" rx="3" fill="#fff"/>';
+  else g = `<text x="50" y="${s.sym === "<>" ? 63 : 67}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${s.sym === "<>" ? 40 : 54}" fill="#fff">${esc(s.sym === "<>" ? "‹ ›" : s.sym)}</text>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="44" fill="#000" opacity=".12"/><circle cx="50" cy="48" r="44" fill="${c}"/><circle cx="50" cy="48" r="36" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-dasharray="4 5"/>${on ? g : '<text x="50" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="44" font-weight="700" fill="#fff">?</text>'}</svg>`;
+}
+
+function renderPanda() {
+  const n = total();
+  const got = new Set(reached(n).map((m) => m.acc));
+  for (const a of ["scarf", "glasses", "bamboo", "cape"]) $("acc-" + a).style.display = got.has(a) ? "" : "none";
+  $("acc-crown").style.display = got.has("crown") ? "" : "none";
+  $("acc-hat").style.display = got.has("hat") && !got.has("crown") ? "" : "none";
+  $("panda").classList.toggle("wave", got.has("wave"));
+  $("panda").classList.toggle("dance", got.has("dance"));
+  $("total").textContent = n; $("max").textContent = MAX;
+  $("barfill").style.width = Math.min(100, (n / MAX) * 100) + "%";
+  const nx = MS.find((m) => n < m.n);
+  $("next").innerHTML = nx ? `Nächstes Ziel: <b>${esc(nx.name)}</b> bei ${nx.n}` : "<b>Alle Ziele geschafft!</b>";
+  $("ms").innerHTML = MS.map((m) => `<div class="${n >= m.n ? "on" : ""}">${esc(m.name)}<small>${m.n} Blätter</small></div>`).join("");
+}
+function renderNums() {
+  $("nums").innerHTML = Array.from({ length: KIDS }, (_, i) => {
+    const k = i + 1;
+    return `<button class="num" data-k="${k}" aria-label="Nummer ${k}">${k}</button>`;
+  }).join("");
+}
+function render() { renderPanda(); renderNums(); }
+
+// ---------- Dialoge ----------
+const ov = $("ov"), dlg = $("dlg");
+function open(html) { dlg.innerHTML = '<button class="x" data-act="close" aria-label="Schließen">×</button>' + html; ov.classList.add("show"); }
+function close() { ov.classList.remove("show"); dlg.innerHTML = ""; flow = null; }
+let flow = null, autoT = null;
+
+function kidView(k) {
+  flow = { k };
+  const d = st.done[k] || [];
+  open(`<h2>Hallo, Nummer ${k}!</h2><p>Deine Sticker:</p>
+    <div class="album">${SHEETS.map((s) => badgeSVG(s, d.includes(s.id))).join("")}</div>
+    <p>Welches Blatt hast du fertig? (Vorder- und Rückseite)</p>
+    <div class="sheets">${SHEETS.map((s) => `<button class="sh" data-sheet="${s.id}" ${d.includes(s.id) ? "disabled" : ""}>${badgeSVG(s, true)}<span><b>${esc(s.t)}</b><small>${d.includes(s.id) ? "schon geschafft ✓" : esc(s.a)}</small></span></button>`).join("")}</div>`);
+}
+function win() {
+  const { k, sheet: s } = flow;
+  const before = total();
+  st.done[k] = [...new Set([...(st.done[k] || []), s.id])];
+  const after = total();
+  const fresh = MS.filter((m) => before < m.n && after >= m.n);
+  saveLocal(); render();
+  open(`<div class="win"><div class="big">${badgeSVG(s)}</div>
+    <h2>Super, Nummer ${k}!</h2><p>Neuer Sticker: <b style="color:var(--ink)">${esc(s.badge)}</b></p>
+    <p>Der Klassenpanda hat jetzt ${after} von ${MAX} Blättern.</p>
+    ${fresh.map((m) => `<div class="news">Der Klassenpanda hat etwas Neues bekommen: ${esc(m.name)}!</div>`).join("")}
+    <div class="row" style="justify-content:center"><button class="btn" data-act="done">Fertig</button></div></div>`);
+  confetti(fresh.length ? 90 : 45);
+  clearTimeout(autoT); autoT = setTimeout(() => { if (ov.classList.contains("show")) finish(); }, 8000);
+}
+function finish() { clearTimeout(autoT); close(); save(); }
+function confetti(n) {
+  const cols = ["#ff6b4a", "#f4b400", "#4f9d2f", "#3d8bfd", "#e84393", "#9b59b6"];
+  $("conf").innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${Math.random() * 0.8}s;animation-duration:${2 + Math.random() * 1.6}s"></i>`).join("");
+  setTimeout(() => ($("conf").innerHTML = ""), 4600);
+}
+
+// ---------- Lehrkraft ----------
+function pinView() {
+  flow = { pin: "" };
+  open(`<h2>Lehrkraft</h2><p>PIN eingeben</p><div class="pin" id="pin"></div>
+    <div class="kb">${["123", "456", "789"].map((r) => `<div>${r.split("").map((c) => `<button data-pin="${c}">${c}</button>`).join("")}</div>`).join("")}
+    <div><button data-pin="DEL" aria-label="Löschen">⌫</button><button data-pin="0">0</button><button class="go" data-pin="OK">OK</button></div></div><div class="msg" id="msg"></div>`);
+}
+function teacherView() {
+  flow = { teacher: true, dirty: false, confirm: false };
+  const n = total();
+  open(`<h2>Übersicht</h2><p>${n} von ${MAX} Blättern · Tippe auf ein Feld, um es von Hand zu ändern.</p>
+    <div class="grid"><table><thead><tr><th>Nr.</th>${SHEETS.map((s) => `<th title="${esc(s.t + " " + s.a)}">${s.id}</th>`).join("")}<th>Σ</th></tr></thead><tbody>
+    ${Array.from({ length: KIDS }, (_, i) => { const k = i + 1, d = st.done[k] || []; return `<tr><th>${k}</th>${SHEETS.map((s) => `<td><button class="${d.includes(s.id) ? "on" : ""}" data-tog="${k}-${s.id}" aria-label="Nummer ${k}, Blatt ${s.id}">${d.includes(s.id) ? "✓" : ""}</button></td>`).join("")}<td>${d.length}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <div class="codes">${SHEETS.map((s) => `<span><b>${s.id}</b> = ${esc(s.t)}</span>`).join("")}</div>
+    <div class="row"><label>Neue PIN: <input id="newpin" inputmode="numeric" maxlength="8" style="font:inherit;font-size:18px;width:120px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></label><button class="btn alt" data-act="setpin">PIN ändern</button></div>
+    <div class="row"><button class="btn red" data-act="reset" id="resetBtn">Alles zurücksetzen</button><button class="btn" data-act="tclose">Speichern und schließen</button></div><div class="msg" id="msg"></div>`);
+}
+
+// ---------- Ereignisse ----------
+$("nums").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) kidView(+b.dataset.k); });
+$("teachBtn").addEventListener("click", pinView);
+ov.addEventListener("click", (e) => { if (e.target === ov && !(flow && flow.teacher)) { if (dlg.querySelector('[data-act="done"]')) finish(); else close(); } });
+document.addEventListener("keydown", (e) => {
+  if (!ov.classList.contains("show") || !flow) return;
+  if (e.key === "Escape") { if (dlg.querySelector('[data-act="done"]')) finish(); else if (!flow.teacher) close(); return; }
+});
+dlg.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "close") { if (flow && flow.teacher && flow.dirty) { save(); } if (dlg.querySelector('[data-act="done"]')) return finish(); return close(); }
+  if (b.dataset.sheet) { flow.sheet = SHEETS.find((x) => x.id === +b.dataset.sheet); return win(); }
+  if (act === "done") return finish();
+  if (b.dataset.pin) {
+    const c = b.dataset.pin;
+    if (c === "DEL") flow.pin = flow.pin.slice(0, -1);
+    else if (c === "OK") { if (flow.pin === String(st.pin)) return teacherView(); $("msg").textContent = "Falsche PIN"; flow.pin = ""; }
+    else if (flow.pin.length < 8) flow.pin += c;
+    $("pin").textContent = "•".repeat(flow.pin.length); return;
+  }
+  if (b.dataset.tog) {
+    const [k, id] = b.dataset.tog.split("-").map(Number);
+    const d = new Set(st.done[k] || []); d.has(id) ? d.delete(id) : d.add(id);
+    st.done[k] = [...d].sort((a, z) => a - z); flow.dirty = true; saveLocal(); render();
+    b.classList.toggle("on", d.has(id)); b.textContent = d.has(id) ? "✓" : "";
+    b.closest("tr").lastElementChild.textContent = d.size; return;
+  }
+  if (act === "setpin") {
+    const v = ($("newpin").value || "").replace(/\D/g, "");
+    if (v.length < 4) { $("msg").textContent = "Die PIN braucht mindestens 4 Ziffern."; return; }
+    st.pin = v; flow.dirty = true; $("msg").textContent = "Neue PIN gilt nach dem Speichern."; return;
+  }
+  if (act === "reset") {
+    if (!flow.confirm) { flow.confirm = true; b.textContent = "Wirklich alles löschen? Nochmal tippen"; return; }
+    st.done = {}; st.rid = "r" + Date.now(); flow.dirty = true; saveLocal(); render(); teacherView(); flow.dirty = true;
+    $("msg").textContent = "Alles zurückgesetzt."; return;
+  }
+  if (act === "tclose") { close(); save(); return; }
+});
+
+render();
+(window.claude && window.claude.use ? window.claude.use("artifact") : Promise.resolve(null)).then((a) => { art = a; if (!a) setStatus("Speichert nur auf diesem Tablet"); }).catch(() => setStatus("Speichert nur auf diesem Tablet"));
+}
+</script>
+</body>
+</html>
