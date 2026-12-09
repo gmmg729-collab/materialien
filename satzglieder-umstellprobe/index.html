@@ -42,6 +42,14 @@
   .subjq.pred .q b{color:#b3301b}
   .chunk.predmark{background:var(--P)!important;border-color:#d0533f!important}
   .chunk.predmark .nm{display:block}
+  .subjtoggle.zeit,.subjq.zeit{background:#e7f6dd;border-color:#4f9a2e}
+  .subjq.zeit .q b{color:#3a7a1e}
+  .subjtoggle.ort,.subjq.ort{background:#fff0de;border-color:#e08a2e}
+  .subjq.ort .q b{color:#a85e0e}
+  .chunk.zmark{background:var(--Z)!important;border-color:#4f9a2e!important}
+  .chunk.lmark{background:var(--L)!important;border-color:#e08a2e!important}
+  .chunk.zmark .nm,.chunk.lmark .nm{display:block}
+  .tok.nobtn{font-size:20px;background:#f3f0ea;border-style:dashed}
   .label{color:var(--muted);font-size:16px;margin-bottom:6px}
   .pool,.build{min-height:96px;border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .pool{background:#f6f1e6}
@@ -138,6 +146,8 @@
       <div class="spacer"></div>
       <label class="subjtoggle"><input type="checkbox" id="optSubj"> 🔍 Subjektfinder</label>
       <label class="subjtoggle pred"><input type="checkbox" id="optPred"> 🔎 Prädikatfinder</label>
+      <label class="subjtoggle zeit"><input type="checkbox" id="optZeit"> ⏰ Zeitfinder</label>
+      <label class="subjtoggle ort"><input type="checkbox" id="optOrt"> 📍 Ortsfinder</label>
     </div>
   </div>
 
@@ -240,7 +250,7 @@
 </div>
 
 <script>
-const NAMES={S:"Subjekt",P:"Prädikat",O:"Objekt (Wen/Was?)",D:"Objekt (Wem?)",Z:"Zeit",L:"Ort",A:"Angabe",X:"Satzglied"};
+const NAMES={S:"Subjekt",P:"Prädikat",O:"Objekt (Wen/Was?)",D:"Objekt (Wem?)",Z:"Zeitangabe",L:"Ortsangabe",A:"Angabe",X:"Satzglied"};
 const s=(str)=>str.split("|").map(x=>{const [w,t]=x.split("#");const tt=t.trim();return {w:w.trim(),t:tt[0],p2:tt.includes("2"),indef:tt.includes("!"),dir:tt.includes(">"),adv:tt.includes("~")};});
 
 const LEVELS=[
@@ -399,7 +409,7 @@ function draw(){
     const li=document.createElement("li");
     li.innerHTML=`<span class="nr">${n+1}</span>`;
     f.order.forEach((pi,k)=>{
-      const p=parts[pi]; const c=document.createElement("span"); c.className="chunk "+p.t+(f.marks&&f.marks.S&&pi===sIdx(parts)?" subjmark":"")+(f.marks&&f.marks.P&&(pi===pIdx(parts)||pi===p2Idx(parts))?" predmark":"");
+      const p=parts[pi]; const c=document.createElement("span"); c.className="chunk "+p.t+(f.marks&&f.marks.S&&pi===sIdx(parts)?" subjmark":"")+(f.marks&&f.marks.P&&(pi===pIdx(parts)||pi===p2Idx(parts))?" predmark":"")+(f.marks&&f.marks.Z&&p.t==="Z"?" zmark":"")+(f.marks&&f.marks.L&&p.t==="L"?" lmark":"");
       c.innerHTML=`<span>${k===0?cap(p.w):p.w}</span><span class="nm">${NAMES[p.t]}</span>`;
       li.appendChild(c);
     });
@@ -480,6 +490,8 @@ function check(){
   const steps=[];
   if($("optSubj").checked) steps.push("S");
   if($("optPred").checked||predForced()) steps.push("P");
+  if($("optZeit").checked) steps.push("Z");
+  if($("optOrt").checked) steps.push("L");
   if(steps.length){state.pending={order,punct:state.punct,k,steps,marks:{}};showFinder();return;}
   commit(order,state.punct,k,{});
 }
@@ -494,7 +506,7 @@ function commit(order,punct,k,marks){
   let extra="";
   if(marks.S) extra+="  –  Subjekt: „"+parts[sIdx(parts)].w+"“";
   if(marks.P) extra+="  –  Prädikat: „"+parts[pIdx(parts)].w+(p2Idx(parts)>=0?" … "+parts[p2Idx(parts)].w:"")+"“";
-  const colored=order.map((i,n)=>`<span class="chunk ${parts[i].t}"><span>${n===0?cap(parts[i].w):parts[i].w}</span><span class="nm">${NAMES[parts[i].t]}</span></span>`).join(" ")+`<span class="pm">${punct}</span>`;
+  const colored=order.map((i,n)=>`<span class="chunk ${parts[i].t}${marks.Z&&parts[i].t==="Z"?" zmark":""}${marks.L&&parts[i].t==="L"?" lmark":""}"><span>${n===0?cap(parts[i].w):parts[i].w}</span><span class="nm">${NAMES[parts[i].t]}</span></span>`).join(" ")+`<span class="pm">${punct}</span>`;
   fb(praise[Math.floor(Math.random()*praise.length)]+"&nbsp; "+colored,"ok",true);
   state.pending=null; $("subjq").style.display="none";
   setupTokens(); draw();
@@ -502,55 +514,92 @@ function commit(order,punct,k,marks){
   if(!wasDone&&isDone(key(),parts)){confetti();pandaGoal();}
 }
 
+const FINDER={
+  S:{label:"🔍 Subjektfinder: Finde das Subjekt.",cls:"",color:"var(--S)",short:"Wer oder was?"},
+  P:{label:"🔎 Prädikatfinder: Finde das Prädikat (Verb).",cls:" pred",color:"var(--P)",short:"Was tut …?"},
+  Z:{label:"⏰ Zeitfinder: Finde die Zeitangabe.",cls:" zeit",color:"var(--Z)",short:"Wann?"},
+  L:{label:"📍 Ortsfinder: Finde die Ortsangabe.",cls:" ort",color:"var(--L)",short:"Wo? Wohin?"}
+};
+function finderTargets(step,parts){
+  if(step==="S") return [sIdx(parts)];
+  if(step==="P") return p2Idx(parts)>=0?[pIdx(parts),p2Idx(parts)]:[pIdx(parts)];
+  return parts.map((p,i)=>i).filter(i=>parts[i].t===step);
+}
 function finderQuestion(step){
-  const parts=cur(),si=sIdx(parts),pi=pIdx(parts);
+  const parts=cur(),si=sIdx(parts),pi=pIdx(parts),p2=p2Idx(parts);
   if(step==="S"){
     const rest=parts.filter((_,i)=>i!==si&&i!==pi).map(p=>p.w).join(" ");
     return "Wer oder was <b>"+parts[pi].w+"</b>"+(rest?" "+rest:"")+"?";
   }
-  const plural=/^(wir|ihr)\b/i.test(parts[si].w);
-  const verb=/^wir\b/i.test(parts[si].w)?"tun":/^ihr\b/i.test(parts[si].w)?"tut":"tut";
-  return "Was "+verb+" <b>"+parts[si].w+"</b>?";
+  if(step==="P"){
+    const verb=/^wir\b/i.test(parts[si].w)?"tun":"tut";
+    return "Was "+verb+" <b>"+parts[si].w+"</b>?";
+  }
+  const t=finderTargets(step,parts);
+  const qw= step==="Z" ? "Wann" : (t.length&&t.every(i=>parts[i].dir) ? "Wohin" : "Wo");
+  const mid=parts.map((_,i)=>i).filter(i=>i!==si&&i!==pi&&i!==p2&&!t.includes(i)).map(i=>parts[i].w);
+  return "<b>"+qw+"</b> "+[parts[pi].w,parts[si].w,...mid,...(p2>=0?[parts[p2].w]:[])].join(" ")+"?";
 }
-function showFinder(){
-  const parts=cur(),pd=state.pending,Q=$("subjq"),step=pd.steps[0];
-  const isS=step==="S", target=isS?sIdx(parts):pIdx(parts);
-  const p2=p2Idx(parts), targets=isS?[target]:(p2>=0?[target,p2]:[target]);
+function showFinder(again){
+  const parts=cur(),pd=state.pending,Q=$("subjq"),step=pd.steps[0],F=FINDER[step];
+  const targets=finderTargets(step,parts);
   pd.got=pd.got||[];
-  Q.className="subjq"+(isS?"":" pred");
+  Q.className="subjq"+F.cls;
   Q.style.display="block";
-  Q.innerHTML=`<div class="label">${isS?"🔍 Subjektfinder: Finde das Subjekt.":"🔎 Prädikatfinder: Finde das Prädikat (Verb)."} Tippe die richtige Karte an.</div>
+  const optional=(step==="Z"||step==="L");
+  Q.innerHTML=`<div class="label">${F.label} Tippe die richtige Karte an.</div>
     <div class="q">${finderQuestion(step)}</div><div class="cards"></div>`;
   const C=Q.querySelector(".cards");
+  const stepDone=()=>{
+    pd.marks[step]=true; pd.steps.shift(); pd.got=[];
+    if(pd.steps.length){
+      const what = step==="S"?"„"+parts[targets[0]].w+"“ ist das Subjekt.":
+                   step==="P"?"Das Prädikat hast du gefunden.":
+                   targets.length===0?(step==="Z"?"Hier gibt es keine Zeitangabe.":"Hier gibt es keine Ortsangabe."):
+                   (step==="Z"?"Die Zeitangabe hast du gefunden.":"Die Ortsangabe hast du gefunden.");
+      fb("Richtig! "+what+" Und jetzt: "+FINDER[pd.steps[0]].short,"ok"); showFinder(true);
+    } else commit(pd.order,pd.punct,pd.k,pd.marks);
+  };
   pd.order.forEach((pi,n)=>{
     const b=document.createElement("button");b.className="tok";b.textContent=n===0?cap(parts[pi].w):parts[pi].w;
     if(pd.marks.S&&pi===sIdx(parts)) b.style.background="var(--S)";
-    if(!isS&&pd.got.includes(pi)) b.style.background="var(--P)";
+    if(pd.marks.P&&finderTargets("P",parts).includes(pi)) b.style.background="var(--P)";
+    if(pd.marks.Z&&parts[pi].t==="Z") b.style.background="var(--Z)";
+    if(pd.marks.L&&parts[pi].t==="L") b.style.background="var(--L)";
+    if(pd.got.includes(pi)) b.style.background=F.color;
     b.onclick=()=>{
-      if(!isS&&targets.length>1&&targets.includes(pi)){
+      if(targets.includes(pi)){
         if(pd.got.includes(pi)) return;
-        pd.got.push(pi); b.style.background="var(--P)";
-        if(pd.got.length<targets.length){fb("Richtig, „"+parts[pi].w+"“ gehört zum Prädikat! Aber das Prädikat hat hier zwei Teile. Findest du den zweiten Teil?","ok");return;}
-        pd.marks.P=true; pd.steps.shift();
-        if(pd.steps.length) showFinder(true); else commit(pd.order,pd.punct,pd.k,pd.marks);
-        return;
+        pd.got.push(pi); b.style.background=F.color;
+        if(pd.got.length<targets.length){
+          const m = step==="P" ? "Richtig, „"+parts[pi].w+"“ gehört zum Prädikat! Aber das Prädikat hat hier zwei Teile. Findest du den zweiten Teil?"
+                  : "Richtig, „"+parts[pi].w+"“! Es gibt hier aber noch eine "+(step==="Z"?"Zeitangabe":"Ortsangabe")+". Findest du sie?";
+          fb(m,"ok"); return;
+        }
+        stepDone(); return;
       }
-      if(pi===target){
-        pd.marks[step]=true; pd.steps.shift();
-        if(pd.steps.length){fb("Richtig! „"+parts[target].w+"“ ist das Subjekt. Und jetzt: Was tut …?","ok");showFinder(true);}
-        else commit(pd.order,pd.punct,pd.k,pd.marks);
-      } else {
-        b.classList.add("shake");b.style.opacity=".4";
-        let m;
-        if(isS) m = pi===pIdx(parts)?"Das ist das Verb (Prädikat). Frag noch einmal: Wer oder was …?":"Nein, „"+parts[pi].w+"“ passt nicht. Setze die Karte in die Frage ein: Klingt die Antwort richtig?";
-        else m = pi===sIdx(parts)?"Das ist das Subjekt. Gesucht ist, was es tut!":"Nein, „"+parts[pi].w+"“ sagt nicht, was jemand tut. Such das Verb"+(targets.length>1?" – es hat zwei Teile!":"!");
-        fb(m,"bad");
-      }
+      b.classList.add("shake");b.style.opacity=".4";
+      let m;
+      if(step==="S") m = pi===pIdx(parts)||pi===p2Idx(parts)?"Das ist das Verb (Prädikat). Frag noch einmal: Wer oder was …?":"Nein, „"+parts[pi].w+"“ passt nicht. Setze die Karte in die Frage ein: Klingt die Antwort richtig?";
+      else if(step==="P") m = pi===sIdx(parts)?"Das ist das Subjekt. Gesucht ist, was es tut!":"Nein, „"+parts[pi].w+"“ sagt nicht, was jemand tut. Such das Verb"+(targets.length>1?" – es hat zwei Teile!":"!");
+      else if(step==="Z") m = "Nein, „"+parts[pi].w+"“ sagt nicht, wann etwas passiert. Frag noch einmal: Wann …?";
+      else m = "Nein, „"+parts[pi].w+"“ sagt nicht, wo etwas passiert. Frag noch einmal: Wo …? Wohin …?";
+      fb(m,"bad");
     };
     C.appendChild(b);
   });
   const sp=document.createElement("span");sp.className="pm";sp.textContent=pd.punct;C.appendChild(sp);
-  if(!arguments[0]) fb("Gut umgestellt! Und jetzt: "+(isS?"Wer oder was?":"Was tut …?"),"info");
+  if(optional){
+    const no=document.createElement("button");no.className="tok nobtn";
+    no.textContent=step==="Z"?"🚫 Keine Zeitangabe":"🚫 Keine Ortsangabe";
+    no.onclick=()=>{
+      if(targets.length===0){stepDone();return;}
+      no.classList.add("shake");
+      fb("Doch! In diesem Satz gibt es "+(step==="Z"?"eine Zeitangabe. Frag: Wann …?":"eine Ortsangabe. Frag: Wo …? Wohin …?"),"bad");
+    };
+    C.appendChild(no);
+  }
+  if(!again) fb("Gut umgestellt! Und jetzt: "+F.short,"info");
   $("pool").innerHTML="";
 }
 
