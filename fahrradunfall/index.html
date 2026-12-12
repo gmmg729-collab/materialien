@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fahrradunfall in der Rosengasse – interaktiv</title>
+<meta name="claude:search" content="Interaktives Unterrichtsvideo zu einem Fahrradunfall in der Rosengasse, bildschirmfüllend für die Klasse. Das animierte Video aus der Vogelperspektive hält an mehreren Stellen an und zeigt eine Frage mit drei großen Antworten; ein Tipp auf die richtige Antwort lässt es weiterlaufen. Am Ende werden die Verletzungen an einer Figur und der Schaden am Fahrrad durch Antippen aufgedeckt. Wie ein Quiz- oder Entscheidungsvideo für die Grundschule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e63946;--teal:#2a9d8f;--ink:#1b1f2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{display:grid;place-items:center;font:600 16px/1.3 Inter,system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,.spot:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:inline-size;background:#000;overflow:hidden}
+video{display:block;width:100%;height:100%}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}
+.layer.on{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <video id="v" src="unfall.mp4" poster="poster.jpg" playsinline preload="auto"></video>
+
+  <style>
+  #start{display:grid;place-items:center;background:rgba(0,0,0,.25);border:0}
+  #start span{background:var(--red);color:#fff;border-radius:999px;padding:1.4cqw 3.4cqw;font-size:2.6cqw;font-weight:800}
+  #ask{display:flex;align-items:flex-end;justify-content:center;padding:2cqw;background:linear-gradient(transparent 35%,rgba(0,0,0,.7))}
+  .q{width:88cqw;background:#fff;border-radius:2cqw;padding:2cqw 2.4cqw}
+  .q h2{margin:0 0 1.6cqw;font-size:3cqw;font-weight:800;line-height:1.15}
+  .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw}
+  .opt{border:.25cqw solid #d9dde5;background:#f6f7f9;border-radius:1.4cqw;padding:1.4cqw;text-align:left;font-size:2.1cqw;line-height:1.25;transition:all .25s}
+  .opt.no{opacity:.35;text-decoration:line-through}
+  .opt.yes{background:#dff3ef;border-color:var(--teal);transform:scale(1.03)}
+  </style>
+  <button class="layer on" id="start" aria-label="Video starten"><span>▶ Start</span></button>
+  <div class="layer" id="ask" aria-live="polite"></div>
+
+  <style>
+  #end{background:#f3f1ec;display:grid;grid-template-columns:1fr 1fr;gap:2cqw;padding:3cqw}
+  .half{background:#fff;border-radius:2cqw;padding:2.2cqw;display:flex;flex-direction:column;align-items:center}
+  .half h2{margin:0 0 1cqw;font-size:2.8cqw;font-weight:800;text-align:center}
+  .half svg{flex:1;width:100%;min-height:0}
+  .spot{cursor:pointer}
+  .money{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;width:100%}
+  .money button{border:.25cqw solid #d9dde5;background:#f6f7f9;border-radius:1.4cqw;padding:1.4cqw 0;font-size:3cqw;font-weight:800;transition:all .25s}
+  .money button.no{opacity:.35;text-decoration:line-through}
+  .money button.yes{background:var(--red);border-color:var(--red);color:#fff}
+  </style>
+  <div class="layer" id="end">
+    <div class="half">
+      <h2>Wo hat sich der Junge verletzt?</h2>
+      <svg viewBox="0 0 520 450" role="img" aria-label="Junge von vorn mit Fragezeichen">
+        <g transform="translate(110 0)">
+          <circle cx="150" cy="66" r="40" fill="#f1c27d"/>
+          <path d="M110 62a40 40 0 0 1 80 0z" fill="#5a3b22"/>
+          <circle cx="136" cy="70" r="4" fill="#1b1f2a"/><circle cx="164" cy="70" r="4" fill="#1b1f2a"/>
+          <path d="M138 86q12 9 24 0" stroke="#1b1f2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <g stroke="#ffd166" stroke-width="26" stroke-linecap="round"><path d="M106 132L70 250"/><path d="M194 132L230 250"/></g>
+          <circle cx="66" cy="266" r="14" fill="#f1c27d"/><circle cx="234" cy="266" r="14" fill="#f1c27d"/>
+          <rect x="96" y="112" width="108" height="150" rx="30" fill="#ffd166"/>
+          <g stroke="#33415c" stroke-width="32" stroke-linecap="round"><path d="M128 270L124 402"/><path d="M172 270L176 402"/></g>
+          <rect x="94" y="250" width="112" height="40" rx="12" fill="#33415c"/>
+          <ellipse cx="120" cy="422" rx="26" ry="12" fill="#2d2d2d"/><ellipse cx="180" cy="422" rx="26" ry="12" fill="#2d2d2d"/>
+          <g id="labels"></g>
+          <g id="spots"></g>
+        </g>
+      </svg>
+    </div>
+    <div class="half">
+      <h2>Wie hoch ist der Schaden am Fahrrad?</h2>
+      <svg viewBox="0 0 200 110" aria-hidden="true">
+        <g fill="none" stroke="#1b1b1b" stroke-width="6"><circle cx="45" cy="70" r="32"/><circle cx="155" cy="70" r="32"/></g>
+        <g fill="none" stroke="#1d3557" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M45 70h40l46-38H78l7 38M45 70l33-38M155 70l-24-38-2-14"/></g>
+        <path d="M120 16h22" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/><rect x="64" y="22" width="28" height="9" rx="4" fill="#2b2b2b"/>
+      </svg>
+      <div class="money" id="money"></div>
+    </div>
+  </div>
+
+  <style>
+  .ctl{position:absolute;right:1.2cqw;bottom:1.2cqw;display:flex;gap:.8cqw;opacity:.25;transition:opacity .3s;z-index:5}
+  .ctl:hover,.ctl:focus-within{opacity:1}
+  .ctl button{width:max(44px,3.6cqw);height:max(44px,3.6cqw);border-radius:50%;border:0;background:rgba(20,24,34,.85);color:#fff;font-size:max(16px,1.5cqw)}
+  </style>
+  <div class="ctl">
+    <button id="pp" aria-label="Pause oder weiter">❚❚</button>
+    <button id="restart" aria-label="Von vorn">↺</button>
+    <button id="fs" aria-label="Vollbild">⛶</button>
+  </div>
+</div>
+
+<script>
+{
+const Q = [
+  {t:25.85, q:"Was macht die Frau als Nächstes?",
+   o:["Sie nimmt den Hund an die kurze Leine.","Sie lässt den Hund von der Leine.","Sie lässt die Kinder vorbeifahren."], a:1},
+  {t:28.3, q:"Was macht der Hund?",
+   o:["Er läuft zum Spielplatz.","Er bleibt bei der Frau.","Er läuft auf den Jungen zu."], a:2},
+  {t:32.8, q:"Was passiert mit dem Jungen?",
+   o:["Er stürzt auf die Fahrbahn.","Er bremst rechtzeitig.","Er weicht aus und fährt weiter."], a:0},
+  {t:38.9, q:"Was tun die anderen Kinder?",
+   o:["Sie fahren weiter zum Spielplatz.","Sie warten einfach ab.","Sie rufen sofort die Eltern an."], a:2}
+];
+const END = 45.15;
+const $ = id => document.getElementById(id);
+const v = $("v"), ask = $("ask"), start = $("start"), end = $("end");
+const done = new Set();
+let asking = false;
+
+function showQ(i){
+  asking = true; const q = Q[i];
+  ask.innerHTML = `<div class="q"><h2>${q.q}</h2><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div></div>`;
+  ask.classList.add("on");
+  ask.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+    const j = +b.dataset.j;
+    if (j !== q.a){ b.classList.add("no"); b.disabled = true; return; }
+    ask.querySelectorAll(".opt").forEach(x=>{ x.disabled = true; x.classList.add(x===b ? "yes" : "no"); });
+    done.add(i);
+    setTimeout(()=>{ ask.classList.remove("on"); asking = false; v.play().catch(()=>{}); }, 1300);
+  }));
+}
+
+function tick(){
+  if (!v.paused){
+    const t = v.currentTime;
+    const i = Q.findIndex((q,k)=>!done.has(k) && t >= q.t && t < q.t + 1.5);
+    if (i >= 0){ v.pause(); v.currentTime = Q[i].t; showQ(i); }
+    else if (t >= END){ v.pause(); v.currentTime = END; end.classList.add("on"); }
+  }
+  $("pp").textContent = v.paused ? "▶" : "❚❚";
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function play(){ if (asking || end.classList.contains("on")) return; start.classList.remove("on"); v.play().catch(()=>{}); }
+function toggle(){ v.paused ? play() : v.pause(); }
+start.addEventListener("click", play);
+v.addEventListener("click", toggle);
+$("pp").addEventListener("click", toggle);
+document.addEventListener("keydown", e=>{ if (e.code==="Space" && document.activeElement.tagName!=="BUTTON"){ e.preventDefault(); toggle(); } });
+$("fs").addEventListener("click", ()=>{
+  try { document.fullscreenElement ? document.exitFullscreen() : $("stage").requestFullscreen().catch(()=>{}); } catch(e){}
+});
+
+/* ---------- Ende: aufdecken */
+const SPOTS = [
+  {x:150,y:40},{x:150,y:185},{x:64,y:242},{x:236,y:242,ok:"wrist"},
+  {x:86,y:190},{x:125,y:338,ok:"knee"},{x:175,y:338,ok:"knee"},{x:180,y:420}
+];
+const gs = $("spots"), gl = $("labels");
+gs.innerHTML = SPOTS.map((s,i)=>`<g class="spot" tabindex="0" role="button" aria-label="Körperstelle ${i+1}" data-i="${i}">
+  <circle cx="${s.x}" cy="${s.y}" r="19" fill="#1b1f2a" stroke="#fff" stroke-width="3"/>
+  <text x="${s.x}" y="${s.y+8}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="22" fill="#fff">?</text></g>`).join("");
+const mark = (i,col,sym)=>{ const g = gs.querySelector(`[data-i="${i}"]`); g.querySelector("circle").setAttribute("fill",col); g.querySelector("text").textContent = sym; };
+const LBL = {
+  wrist:{col:"#e63946", idx:[3], x:256, y:228, l:["Handgelenk","gebrochen"]},
+  knee:{col:"#f4a261", idx:[5,6], x:206, y:330, l:["Knie","aufgeschürft"]}
+};
+const shown = {};
+function reveal(k){
+  if (shown[k]) return; shown[k] = true; const L = LBL[k];
+  L.idx.forEach(i=>mark(i, L.col, "!"));
+  gl.insertAdjacentHTML("beforeend", `<g font-family="Inter,sans-serif" font-weight="800">
+    <rect x="${L.x}" y="${L.y-22}" width="140" height="66" rx="12" fill="${L.col}"/>
+    <text x="${L.x+12}" y="${L.y+2}" font-size="21" fill="#fff">${L.l[0]}</text>
+    <text x="${L.x+12}" y="${L.y+30}" font-size="21" fill="#fff">${L.l[1]}</text></g>`);
+}
+gs.querySelectorAll(".spot").forEach(g=>{
+  const act = ()=>{ const i = +g.dataset.i, s = SPOTS[i]; s.ok ? reveal(s.ok) : mark(i,"#b8bec9","✕"); };
+  g.addEventListener("click", act);
+  g.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); act(); } });
+});
+
+const M = ["20 €","200 €","2.000 €"]; let paid = false;
+$("money").innerHTML = M.map((m,i)=>`<button data-i="${i}">${m}</button>`).join("");
+$("money").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  if (paid) return;
+  if (+b.dataset.i !== 1){ b.classList.add("no"); return; }
+  paid = true; $("money").querySelectorAll("button").forEach(x=>x.classList.add(x===b ? "yes" : "no"));
+}));
+
+$("restart").addEventListener("click", ()=>{
+  done.clear(); asking = false; ask.classList.remove("on"); end.classList.remove("on");
+  Object.keys(shown).forEach(k=>delete shown[k]); gl.innerHTML = "";
+  SPOTS.forEach((s,i)=>mark(i,"#1b1f2a","?"));
+  paid = false; $("money").querySelectorAll("button").forEach(x=>x.className="");
+  v.currentTime = 0; start.classList.add("on"); v.pause();
+});
+}
+</script>
+</body>
+</html>
