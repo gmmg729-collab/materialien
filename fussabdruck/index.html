@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Fußabdruck – der Test für Kinder</title>
+<meta name="claude:search" content="Ein kindgerechter Test zum ökologischen Fußabdruck mit 13 Fragen zu Essen, Wohnen, Unterwegs und Kaufen. Kinder drehen sich anonym einen lustigen Tiernamen, beantworten bunte Fragen mit Emojis und sehen am Ende, wie viele Erden sie bräuchten. Dazu gibt es Balken nach Bereichen, einen Erdüberlastungstag und Tipps zum Abhaken. Auch bekannt als Fußabdruckrechner oder Umwelt-Quiz für die Schule.">
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<style>
+  :root{
+    --ink:#23324a; --muted:#5d6b80; --bg:#f3f8ee; --card:#ffffff;
+    --green:#3c9a4c; --green-d:#2a7537;
+    --essen:#f2b318; --wohnen:#4caf50; --mobil:#2f8fd8; --konsum:#e0544b; --sockel:#9aa5b5;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);
+    background:var(--bg) radial-gradient(circle at 10% 0%,#e2f1d6 0,transparent 45%),radial-gradient(circle at 100% 100%,#d9ecf7 0,transparent 40%);
+    min-height:100vh}
+  header{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 0 var(--green-d)}
+  header h1{font-size:1.35rem;margin:0;letter-spacing:.3px}
+  header small{opacity:.85}
+  main{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+  .card{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:0 8px 24px rgba(35,50,74,.08)}
+  h2{margin:.2em 0 .5em;font-size:1.7rem}
+  p{line-height:1.55}
+  .btn{font:inherit;font-weight:700;font-size:1.1rem;border:0;border-radius:999px;padding:14px 28px;cursor:pointer;
+    background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d);transition:transform .1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+  .btn.ghost{background:#e9eef4;color:var(--ink);box-shadow:0 4px 0 #c8d2de}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .spinner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .slot{display:flex;align-items:center;gap:10px;min-width:260px;flex:1;max-width:380px;padding:10px 16px;border-radius:16px;
+    border:3px dashed #b9d7a8;background:#f7fbf3;font-weight:800;font-size:1.15rem;min-height:58px}
+  .slot #animalEmo{font-size:1.8rem}
+  .slot.rolling{border-style:solid;border-color:var(--essen)}
+  .slot.done{border-style:solid;border-color:var(--green);animation:pop .4s}
+  .hero{display:grid;grid-template-columns:1fr 200px;gap:20px;align-items:center}
+  @media(max-width:620px){.hero{grid-template-columns:1fr}.hero svg{max-width:150px;margin:auto}}
+  .areas{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .chip{padding:6px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:.9rem}
+  /* Fortschritt */
+  .progress{display:flex;gap:4px;margin-bottom:18px;flex-wrap:wrap}
+  .progress span{flex:1;min-width:14px;height:12px;border-radius:6px;background:#e3e8ee;transition:background .3s}
+  .qhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .qhead .chip{font-size:.8rem}
+  .qcount{color:var(--muted);font-size:.95rem}
+  .qtitle{font-size:1.45rem;margin:.3em 0 .2em}
+  .qhint{color:var(--muted);margin:0 0 16px}
+  .options{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;font-size:1.05rem;padding:14px 16px;border-radius:16px;
+    border:3px solid #e3e8ee;background:#fff;cursor:pointer;transition:all .15s;color:var(--ink)}
+  .opt:hover{border-color:#b9c7d6;transform:translateX(3px)}
+  .opt .emo{font-size:1.7rem;width:40px;text-align:center;flex:none}
+  .opt.sel{border-color:var(--cat);background:color-mix(in srgb,var(--cat) 14%,#fff)}
+  .nav{display:flex;justify-content:space-between;margin-top:20px;gap:10px}
+  .fun{margin-top:16px;padding:12px 16px;border-radius:14px;background:#f6f9fc;font-size:.95rem;color:var(--muted)}
+  .fun b{color:var(--ink)}
+  /* Ergebnis */
+  .big{font-size:3.2rem;font-weight:800;line-height:1}
+  .earths{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;align-items:flex-end}
+  .earth{width:56px;height:56px;animation:pop .5s backwards}
+  @keyframes pop{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1)}}
+  .bars{display:grid;gap:10px;margin:14px 0}
+  .bar{display:grid;grid-template-columns:120px 1fr 64px;gap:10px;align-items:center;font-weight:700}
+  .bar .track{height:22px;background:#eef2f6;border-radius:11px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:11px;width:0;transition:width 1s ease-out}
+  .bar .val{text-align:right;color:var(--muted);font-size:.95rem}
+  .compare{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  @media(max-width:560px){.compare{grid-template-columns:1fr}.bar{grid-template-columns:90px 1fr 56px}}
+  .cbox{border-radius:16px;padding:14px;text-align:center;background:#f6f9fc}
+  .cbox .n{font-size:1.6rem;font-weight:800}
+  .cbox.me{background:#fff4d6}
+  .cbox.fair{background:#e3f4e2}
+  .tips{display:grid;gap:10px;margin-top:10px}
+  .tip{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border-left:6px solid var(--cat);background:#fafbfc}
+  .tip input{width:22px;height:22px;margin-top:2px;accent-color:var(--green);flex:none}
+  .tip label{cursor:pointer;line-height:1.45}
+  .footer-note{font-size:.82rem;color:var(--muted);margin-top:26px;line-height:1.5}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .overshoot{background:linear-gradient(90deg,#ffe8e3,#fff3d6);border-radius:16px;padding:14px 16px;margin:14px 0}
+  .hidden{display:none}
+  .fade{animation:fade .35s}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+  @media print{header,.row,.nav,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><use href="#foot"/></svg>
+  <div><h1>Mein Fußabdruck</h1><small>Der Umwelt-Test für Kinder</small></div>
+</header>
+
+<!-- wiederverwendbare Grafiken -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="foot">
+      <ellipse cx="50" cy="64" rx="26" ry="32" fill="#fff"/>
+      <circle cx="30" cy="22" r="9" fill="#fff"/><circle cx="46" cy="15" r="8" fill="#fff"/>
+      <circle cx="61" cy="17" r="7" fill="#fff"/><circle cx="73" cy="25" r="6" fill="#fff"/><circle cx="80" cy="36" r="5" fill="#fff"/>
+    </g>
+    <g id="earth">
+      <circle cx="50" cy="50" r="46" fill="#3d8fd8"/>
+      <path d="M22 30c8-8 20-10 26-4s-2 14 6 18 14-2 16 6-10 16-20 14-8-12-16-14-18-8-12-20z" fill="#5cb85c"/>
+      <path d="M62 14c8 2 16 8 20 16-6 2-12-2-14-6s-10-6-6-10z" fill="#5cb85c"/>
+      <path d="M60 72c6-4 16-2 18 4-6 8-14 12-20 12 0-6-4-12 2-16z" fill="#5cb85c"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#2a6fae" stroke-width="4"/>
+    </g>
+  </defs>
+</svg>
+
+<main>
+  <!-- START -->
+  <section id="start" class="card fade">
+    <div class="hero">
+      <div>
+        <h2>Wie groß ist dein Fußabdruck? 👣</h2>
+        <p>Alles, was wir essen, wie wir wohnen, wie wir uns fortbewegen und was wir kaufen, braucht Platz auf der Erde: Felder, Wälder, Wiesen und Meere. Diese Fläche nennt man den <b>ökologischen Fußabdruck</b>.</p>
+        <p>Beantworte <b>13 Fragen</b> aus vier Bereichen und finde heraus, wie viele Erden wir bräuchten, wenn alle Menschen so leben würden wie du.</p>
+        <div class="areas">
+          <span class="chip" style="background:var(--essen)">🍎 Essen</span>
+          <span class="chip" style="background:var(--wohnen)">🏠 Wohnen</span>
+          <span class="chip" style="background:var(--mobil)">🚲 Unterwegs</span>
+          <span class="chip" style="background:var(--konsum)">🛍️ Kaufen</span>
+        </div>
+        <p style="margin-bottom:6px"><b>Dreh dir zuerst deinen geheimen Tiernamen!</b></p>
+        <div class="spinner">
+          <div class="slot"><span id="animalEmo">❓</span><span id="animalName">Wer bist du heute?</span></div>
+          <button class="btn ghost" id="spin">🎰 Drehen</button>
+        </div>
+        <button class="btn" id="go" disabled>Los geht's! ➜</button>
+      </div>
+      <svg viewBox="0 0 200 220" aria-hidden="true">
+        <ellipse cx="100" cy="140" rx="60" ry="72" fill="#3c9a4c"/>
+        <circle cx="52" cy="48" r="20" fill="#3c9a4c"/><circle cx="88" cy="32" r="18" fill="#3c9a4c"/>
+        <circle cx="122" cy="36" r="15" fill="#3c9a4c"/><circle cx="148" cy="52" r="13" fill="#3c9a4c"/><circle cx="164" cy="76" r="11" fill="#3c9a4c"/>
+        <circle cx="80" cy="128" r="9" fill="#fff"/><circle cx="120" cy="128" r="9" fill="#fff"/>
+        <circle cx="82" cy="130" r="4.5" fill="#23324a"/><circle cx="122" cy="130" r="4.5" fill="#23324a"/>
+        <path d="M78 158q22 20 44 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle cx="66" cy="150" r="7" fill="#7ccb7a"/><circle cx="134" cy="150" r="7" fill="#7ccb7a"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="card hidden">
+    <div class="progress" id="progress"></div>
+    <div id="qbox"></div>
+    <div class="nav">
+      <button class="btn ghost" id="back">← Zurück</button>
+      <button class="btn" id="next" disabled>Weiter →</button>
+    </div>
+  </section>
+
+  <!-- ERGEBNIS -->
+  <section id="result" class="card hidden"></section>
+</main>
+
+<script>
+/* Punkte angelehnt an das Arbeitsblatt zum Fußabdruck-Test von Brot für die Welt (fussabdruck.de):
+   Summe aller Punkte + 9 Punkte Grundsockel, geteilt durch 10 = globale Hektar (gha).
+   Fairer Anteil pro Mensch: 1,6 gha. Durchschnitt in Deutschland: 47 Punkte = 4,7 gha. */
+const CATS = {
+  essen:  {name:"Essen",     emo:"🍎", color:"var(--essen)",  hex:"#f2b318"},
+  wohnen: {name:"Wohnen",    emo:"🏠", color:"var(--wohnen)", hex:"#4caf50"},
+  mobil:  {name:"Unterwegs", emo:"🚲", color:"var(--mobil)",  hex:"#2f8fd8"},
+  konsum: {name:"Kaufen",    emo:"🛍️", color:"var(--konsum)", hex:"#e0544b"}
+};
+const SOCKEL = 9, FAIR = 1.6, DE = 4.7;
+
+const Q = [
+ {cat:"essen", q:"Wie oft isst du Fleisch oder Wurst?", hint:"Denk auch an Schinken auf dem Brot, Würstchen oder Burger.",
+  fun:"Für 1 kg Rindfleisch braucht man ungefähr so viel Fläche wie für 10 kg Gemüse – die Tiere brauchen ja auch Futter!",
+  o:[["🥦","Nie – ich esse kein Fleisch",0.5],["🥪","Etwa einmal pro Woche",1.5],["🍝","Ein paar Mal pro Woche",3],["🍗","Jeden Tag",6],["🍔","Mehrmals am Tag",9]]},
+ {cat:"essen", q:"Wie viel Milch, Käse, Joghurt und Eier isst du?", hint:"",
+  fun:"Auch Kühe für Milch und Käse brauchen Weiden und Futterfelder.",
+  o:[["🌱","Gar nicht (z. B. Hafermilch)",0.5],["🥛","Ab und zu ein bisschen",1],["🧀","Jeden Tag ein bisschen",2],["🍳","Jeden Tag ganz viel",3.5]]},
+ {cat:"essen", q:"Kommt euer Obst und Gemüse aus der Nähe und passt zur Jahreszeit?", hint:"Erdbeeren im Winter kommen zum Beispiel von weit her oder aus beheizten Gewächshäusern.",
+  fun:"Äpfel aus der Region im Herbst sind super. Erdbeeren im Dezember sind oft weit gereist.",
+  o:[["🧺","Meistens: regional, saisonal und oft Bio",0.5],["🍏","Oft",1],["🤷","Manchmal",2],["🛒","Selten",4],["✈️","Darauf achten wir gar nicht",5]]},
+ {cat:"essen", q:"Wie oft wird bei euch Essen weggeworfen?", hint:"Zum Beispiel Brot, das hart geworden ist, oder Reste vom Teller.",
+  fun:"In Deutschland landet ungefähr jedes achte gekaufte Lebensmittel im Müll.",
+  o:[["🏆","Fast nie – Reste essen wir später",0.5],["👍","Selten",1],["😐","Manchmal",2],["🗑️","Oft",4]]},
+
+ {cat:"wohnen", q:"Wie wohnst du?", hint:"",
+  fun:"Je mehr Fläche pro Person, desto mehr muss gebaut und geheizt werden.",
+  o:[["🏢","Kleine Wohnung, wir sind viele",2],["🏬","In einer Wohnung",4],["🏘️","Reihenhaus oder Doppelhaus",6],["🏡","Großes Haus für wenige Leute",9]]},
+ {cat:"wohnen", q:"Wie warm ist es bei euch im Winter?", hint:"",
+  fun:"Schon 1 Grad weniger spart etwa 6 % Heizenergie. Stoßlüften statt Fenster kippen hilft auch!",
+  o:[["🧦","Kuschelig mit Pulli, kurz stoßlüften",1],["🌡️","Normal warm",2.5],["🩳","So warm, dass man im T-Shirt rumläuft",4],["🪟","Sehr warm und Fenster oft gekippt",5]]},
+ {cat:"wohnen", q:"Was passiert mit Licht und Geräten, wenn keiner sie braucht?", hint:"Zum Beispiel Fernseher, Konsole, Ladegeräte, Licht im leeren Zimmer.",
+  fun:"Geräte im Stand-by-Modus verbrauchen heimlich Strom – auch wenn sie aus aussehen.",
+  o:[["💡","Wir machen alles aus und haben Ökostrom",0.5],["🔌","Meistens machen wir alles aus",1.5],["📺","Oft bleibt etwas an",3],["⚡","Fast immer bleibt alles an",4]]},
+
+ {cat:"mobil", q:"Wie kommst du meistens zur Schule?", hint:"",
+  fun:"Zu Fuß und mit dem Rad bist du ganz ohne Abgase unterwegs – und wach im Unterricht!",
+  o:[["🚶","Zu Fuß, mit Roller oder Fahrrad",0],["🚌","Mit Bus oder Bahn",0.5],["🚗","Manchmal mit dem Auto",1.5],["🚙","Fast immer mit dem Auto",3]]},
+ {cat:"mobil", q:"Und in deiner Freizeit (Sport, Freunde, Ausflüge)?", hint:"",
+  fun:"Ein voller Bus ersetzt ungefähr 40 Autos auf der Straße.",
+  o:[["🚲","Fast immer zu Fuß, Rad, Bus oder Bahn",0.5],["🚗","Manchmal mit dem Auto",2],["🚙","Meistens mit dem Auto",5],["🛣️","Sehr oft lange Strecken mit dem Auto",10]]},
+ {cat:"mobil", q:"Wie oft fliegst du in den Urlaub?", hint:"Vier kurze Flüge (z. B. nach Mallorca) zählen wie ein langer Flug (z. B. nach Amerika).",
+  fun:"Ein einziger Fernflug kann mehr ausmachen als ein ganzes Jahr Autofahren!",
+  o:[["🌍","Nie",0],["🧳","Seltener als einmal im Jahr",3],["✈️","Einmal im Jahr",13],["🛫","Zwei- bis dreimal im Jahr",30],["🌐","Noch öfter",50]]},
+
+ {cat:"konsum", q:"Wie oft bekommst du neue Kleidung?", hint:"",
+  fun:"Für ein einziges Baumwoll-T-Shirt braucht man ungefähr 2.700 Liter Wasser.",
+  o:[["👕","Ich trage viel Gebrauchtes von Geschwistern oder Second Hand",0.5],["🧵","Nur, wenn ich etwas wirklich brauche",1.5],["🛍️","Ab und zu etwas Neues",2.5],["👗","Ganz oft – ich mag immer das Neueste",5]]},
+ {cat:"konsum", q:"Wie ist es mit Spielzeug, Handy, Konsole und Co.?", hint:"",
+  fun:"In einem Handy stecken über 30 verschiedene Metalle, die aus Bergwerken kommen.",
+  o:[["🧸","Ich habe wenig und benutze es lange",0.5],["🎮","Normal viel",1.5],["📦","Ich bekomme oft neue Sachen",3],["📱","Ich habe immer das Neueste",6]]},
+ {cat:"konsum", q:"Wird bei euch repariert, getauscht oder ausgeliehen?", hint:"Zum Beispiel Fahrrad flicken, Bücher aus der Bücherei, Flohmarkt.",
+  fun:"Was repariert wird, muss nicht neu hergestellt werden – das spart richtig viel Fläche!",
+  o:[["🔧","Ja, ganz oft",0.5],["🔁","Manchmal",1],["🙃","Selten",2],["🚮","Nie – kaputt heißt wegwerfen",4]]}
+];
+
+const TIPS = {
+  0:"Probiere mal einen fleischfreien Tag pro Woche – z. B. mit Nudeln, Gemüse-Curry oder Pfannkuchen.",
+  1:"Teste Haferdrink oder probier vegane Aufstriche zum Frühstück.",
+  2:"Schau mit deiner Familie in einen Saisonkalender: Was wächst gerade bei uns?",
+  3:"Nimm dir nur so viel auf den Teller, wie du isst. Reste schmecken am nächsten Tag oft noch besser!",
+  4:"Teile Dinge im Haus, zum Beispiel ein Spielzimmer mit Geschwistern oder Werkzeug mit Nachbarn.",
+  5:"Zieh lieber einen Pulli an und lüfte kurz mit weit offenem Fenster statt es lange zu kippen.",
+  6:"Werde Stromdetektiv: Licht aus, wenn du rausgehst, und Steckerleiste abschalten!",
+  7:"Gehe mit Freunden zusammen zu Fuß oder mit dem Rad zur Schule.",
+  8:"Fahrt zum Training mit dem Rad, dem Bus oder bildet Fahrgemeinschaften.",
+  9:"Entdeckt Urlaubsziele, die man mit dem Zug erreichen kann – Zugfahren ist auch ein Abenteuer!",
+  10:"Organisiere eine Kleidertauschparty mit deinen Freundinnen und Freunden.",
+  11:"Wünsch dir öfter Zeit statt Zeug: einen Ausflug, ein Kinoabend, ein Picknick.",
+  12:"Bring Kaputtes ins Repair-Café oder leih dir Bücher und Spiele in der Bücherei."
+};
+
+let answers = new Array(Q.length).fill(null), idx = 0, kidName = "";
+const $ = s => document.querySelector(s);
+
+/* Anonym: statt echtem Namen ein zufälliger, lustiger Tiername */
+const ANIMALS = [["🐨","Koala"],["🦔","Igel"],["🐧","Pinguin"],["🦦","Otter"],["🐸","Frosch"],["🦊","Fuchs"],["🐼","Panda"],
+  ["🦉","Eule"],["🐢","Schildkröte"],["🦥","Faultier"],["🐿️","Eichhörnchen"],["🦩","Flamingo"],["🐙","Krake"],["🦘","Känguru"],
+  ["🐝","Hummel"],["🦭","Robbe"],["🐌","Schnecke"],["🦒","Giraffe"],["🐞","Marienkäfer"],["🐳","Wal"],["🦜","Papagei"],["🐻","Bär"]];
+const ADJ = ["Kichernde","Tanzende","Schlaue","Flitzende","Gähnende","Kuschelige","Mutige","Singende","Hüpfende","Neugierige",
+  "Pupsende","Grinsende","Träumende","Wuselige","Knuddelige","Verrückte","Fröhliche","Schnarchende","Sportliche","Zauberhafte"];
+// passende Endung je nach Artikel (der/die/das)
+const MASK = new Set(["Koala","Igel","Pinguin","Otter","Frosch","Fuchs","Panda","Flamingo","Krake","Marienkäfer","Wal","Papagei","Bär"]);
+const NEUT = new Set(["Faultier","Eichhörnchen","Känguru"]);
+function animalName(adj, a){
+  const stem = adj.slice(0,-1); // "Kichernde" -> "Kichernd"
+  return (MASK.has(a) ? stem+"er" : NEUT.has(a) ? stem+"es" : adj) + " " + a;
+}
+const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
+let spinning = false;
+$("#spin").onclick = () => {
+  if (spinning) return;
+  spinning = true;
+  const slot = $(".slot"); slot.classList.remove("done"); slot.classList.add("rolling");
+  $("#spin").disabled = true; $("#go").disabled = true;
+  let n = 0, total = 18;
+  (function tick(){
+    const a = rnd(ANIMALS), adj = rnd(ADJ);
+    $("#animalEmo").textContent = a[0];
+    $("#animalName").textContent = animalName(adj, a[1]);
+    if (++n < total) { setTimeout(tick, 50 + n*n*1.2); }
+    else {
+      kidName = $("#animalName").textContent; kidEmo = a[0];
+      slot.classList.remove("rolling"); slot.classList.add("done");
+      $("#spin").disabled = false; $("#spin").textContent = "🎰 Nochmal drehen";
+      $("#go").disabled = false; spinning = false;
+    }
+  })();
+};
+let kidEmo = "";
+
+$("#go").onclick = () => {
+  $("#start").classList.add("hidden");
+  $("#quiz").classList.remove("hidden");
+  render();
+};
+
+function render(){
+  const q = Q[idx], c = CATS[q.cat];
+  $("#progress").innerHTML = Q.map((qq,i)=>`<span style="background:${i<idx||answers[i]!==null&&i<=idx? CATS[qq.cat].hex : (i===idx?'#c9d3df':'#e3e8ee')}"></span>`).join("");
+  $("#qbox").innerHTML = `
+    <div class="fade">
+      <div class="qhead"><span class="chip" style="background:${c.color}">${c.emo} ${c.name}</span><span class="qcount">Frage ${idx+1} von ${Q.length}</span><span class="qcount" style="margin-left:auto">${kidEmo} ${escapeHtml(kidName)}</span></div>
+      <h3 class="qtitle">${q.q}</h3>
+      ${q.hint?`<p class="qhint">${q.hint}</p>`:`<p class="qhint"></p>`}
+      <div class="options" style="--cat:${c.hex}">
+        ${q.o.map((o,i)=>`<button class="opt ${answers[idx]===i?'sel':''}" data-i="${i}"><span class="emo">${o[0]}</span><span>${o[1]}</span></button>`).join("")}
+      </div>
+      <div class="fun"><b>Wusstest du?</b> ${q.fun}</div>
+    </div>`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    answers[idx] = +b.dataset.i;
+    document.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");
+    $("#next").disabled = false;
+    setTimeout(()=>{ if(idx < Q.length-1){ idx++; render(); } }, 350);
+  });
+  $("#back").style.visibility = idx === 0 ? "hidden" : "visible";
+  $("#next").disabled = answers[idx] === null;
+  $("#next").textContent = idx === Q.length-1 ? "Ergebnis zeigen 🎉" : "Weiter →";
+}
+$("#back").onclick = () => { if (idx>0){ idx--; render(); } };
+$("#next").onclick = () => { if (answers[idx]===null) return; if (idx < Q.length-1){ idx++; render(); } else showResult(); };
+
+function fmt(n,d=1){ return n.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+
+function showResult(){
+  const sums = {essen:0,wohnen:0,mobil:0,konsum:0};
+  Q.forEach((q,i)=> sums[q.cat] += q.o[answers[i]][2]);
+  const points = Object.values(sums).reduce((a,b)=>a+b,0) + SOCKEL;
+  const gha = points/10, earths = gha/FAIR;
+  const dayNum = Math.min(365, Math.round(365*FAIR/gha));
+  const date = new Date(2026,0,1); date.setDate(dayNum);
+  const dateStr = date.toLocaleDateString("de-DE",{day:"numeric",month:"long"});
+
+  let mood, msg;
+  if (earths <= 1.05){ mood="🌟"; msg="Wow! Wenn alle so leben würden wie du, würde eine Erde reichen. Du bist ein echtes Vorbild!"; }
+  else if (earths < 2){ mood="🌱"; msg="Richtig gut! Du liegst deutlich unter dem Durchschnitt in Deutschland. Mit ein paar Ideen schaffst du es vielleicht sogar auf eine Erde."; }
+  else if (earths < DE/FAIR){ mood="👍"; msg="Nicht schlecht! Du liegst unter dem Durchschnitt in Deutschland. Aber es gibt noch einiges, was du ausprobieren kannst."; }
+  else if (earths < 4){ mood="🤔"; msg="Dein Fußabdruck ist ungefähr so groß wie der Durchschnitt in Deutschland – oder etwas größer. Unten findest du Ideen, wie er kleiner werden kann."; }
+  else { mood="🚨"; msg="Puh, dein Fußabdruck ist ganz schön groß! Die gute Nachricht: Gerade dann kann man mit kleinen Änderungen viel erreichen."; }
+
+  // Tipps: die Antworten mit den meisten Punkten zuerst
+  const ranked = Q.map((q,i)=>({i,cat:q.cat,p:q.o[answers[i]][2],min:Math.min(...q.o.map(o=>o[2]))}))
+    .filter(x=>x.p>x.min).sort((a,b)=>(b.p-b.min)-(a.p-a.min)).slice(0,4);
+
+  const full = Math.floor(earths), part = earths-full;
+  let earthSvgs = "";
+  for (let k=0;k<full;k++) earthSvgs += `<svg class="earth" viewBox="0 0 100 100" style="animation-delay:${k*.15}s"><use href="#earth"/></svg>`;
+  if (part>0.05) earthSvgs += `<svg class="earth" viewBox="0 0 100 100" style="animation-delay:${full*.15}s"><defs><clipPath id="cp"><rect x="0" y="0" width="${part*100}" height="100"/></clipPath></defs><circle cx="50" cy="50" r="44" fill="none" stroke="#b9c7d6" stroke-width="3" stroke-dasharray="6 5"/><g clip-path="url(#cp)"><use href="#earth"/></g></svg>`;
+
+  const maxBar = Math.max(...Object.values(sums), SOCKEL, 1);
+  const bars = Object.entries(CATS).map(([k,c])=>
+    `<div class="bar"><span>${c.emo} ${c.name}</span><div class="track"><div class="fill" data-w="${sums[k]/maxBar*100}" style="background:${c.hex}"></div></div><span class="val">${fmt(sums[k]/10)} gha</span></div>`
+  ).join("") + `<div class="bar"><span>🏫 Für alle</span><div class="track"><div class="fill" data-w="${SOCKEL/maxBar*100}" style="background:#9aa5b5"></div></div><span class="val">${fmt(SOCKEL/10)} gha</span></div>`;
+
+  const hello = kidName ? `${kidEmo} ${escapeHtml(kidName)}, dein` : "Dein";
+  $("#quiz").classList.add("hidden");
+  const r = $("#result");
+  r.classList.remove("hidden");
+  r.innerHTML = `
+   <div class="fade">
+    <h2>${mood} ${hello} Ergebnis</h2>
+    <p>${msg}</p>
+    <div class="big">${fmt(earths)} <span style="font-size:1.4rem">Erden</span></div>
+    <p style="margin:.4em 0 0;color:var(--muted)">So viele Erden bräuchten wir, wenn alle Menschen so leben würden wie du.</p>
+    <div class="earths">${earthSvgs}</div>
+
+    <div class="compare">
+      <div class="cbox me"><div>Du</div><div class="n">${fmt(gha)} gha</div><div>${fmt(earths)} Erden</div></div>
+      <div class="cbox"><div>Ø Deutschland</div><div class="n">${fmt(DE)} gha</div><div>${fmt(DE/FAIR)} Erden</div></div>
+      <div class="cbox fair"><div>Fair für alle</div><div class="n">${fmt(FAIR)} gha</div><div>1 Erde</div></div>
+    </div>
+    <p style="font-size:.95rem;color:var(--muted)"><b>gha</b> heißt „globale Hektar“. Ein Hektar ist ungefähr so groß wie ein Fußballfeld. Für jeden Menschen auf der Welt gibt es etwa 1,6 davon.</p>
+
+    <div class="overshoot">📅 <b>Dein persönlicher Erdüberlastungstag:</b> ${dayNum>=365 ? "Du kommst mit dem aus, was die Erde in einem Jahr schafft – super!" : `Am <b>${dateStr}</b> hättest du schon alles verbraucht, was die Erde in einem ganzen Jahr nachwachsen lassen kann. Den Rest des Jahres würdest du „auf Pump“ leben.`}</div>
+
+    <h3>Woraus besteht dein Fußabdruck?</h3>
+    <div class="bars">${bars}</div>
+    <p style="font-size:.9rem;color:var(--muted)">🏫 <b>Für alle</b> sind Dinge, die wir gemeinsam nutzen: Schulen, Straßen, Krankenhäuser. Daran kann man allein wenig ändern, aber zusammen schon!</p>
+
+    <h3>Deine Ideen für einen kleineren Fußabdruck</h3>
+    <p style="margin-top:0">Hake an, was du ausprobieren möchtest:</p>
+    <div class="tips">
+      ${(ranked.length?ranked:[{i:12,cat:"konsum"}]).map(t=>`<div class="tip" style="--cat:${CATS[t.cat].hex}"><input type="checkbox" id="t${t.i}"><label for="t${t.i}">${CATS[t.cat].emo} ${TIPS[t.i]}</label></div>`).join("")}
+    </div>
+
+    <div class="row">
+      <button class="btn" id="copy">📋 Ergebnis kopieren</button>
+      <button class="btn ghost" onclick="location.reload()">🔄 Nochmal spielen</button>
+    </div>
+    <p class="footer-note">Dieser Test ist eine vereinfachte Kinder-Version, angelehnt an den Fußabdruck-Test von Brot für die Welt (fussabdruck.de). Die Punkte werden in globale Hektar umgerechnet (Punkte ÷ 10) und mit dem fairen Anteil von 1,6 gha pro Mensch verglichen. Die Werte sind Schätzungen und sollen zeigen, wo die größten Hebel liegen.</p>
+   </div>`;
+  const summary = `${kidName}: ${fmt(gha)} gha = ${fmt(earths)} Erden (Ø Deutschland ${fmt(DE)} gha, fair ${fmt(FAIR)} gha). `+
+    Object.entries(CATS).map(([k,c])=>`${c.name} ${fmt(sums[k]/10)}`).join(", ")+`, Für alle ${fmt(SOCKEL/10)} gha.`;
+  $("#copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(summary); $("#copy").textContent = "✅ Kopiert!"; }
+    catch(e){ $("#copy").textContent = "Kopieren nicht möglich"; }
+  };
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"),80));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+</script>
+</body>
+</html>
