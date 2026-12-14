@@ -14,7 +14,7 @@
    TYPE: PT Serif für die Zeitung, Andika (Fibelschrift) für Aufgaben
    LAYOUT: Aufgabenkarte links (mobil oben, klebend), Artikel rechts */
 :root{color-scheme:light dark;--bg:light-dark(#e9dfcc,#2a241d);--ink:light-dark(#1d1a16,#f3ede2);--card:light-dark(#fff,#3a3229);--soft:light-dark(#6b6156,#c9bfb2);--line:light-dark(#d8ccb8,#55493c);
---wann:#ffe24a;--wo:#93e07f;--wer:#8cc8ff;--was:#ffb15e;--wie:#ff9fcf;--folgen:#c6a6ff;--ok:#1f8a4c;--bad:#c2372b}
+--wann:#ffe24a;--wo:#93e07f;--wer:#8cc8ff;--was:#ffb15e;--wie:#ff9fcf;--folgen:#c6a6ff;--art:#7fded2;--verb:#b3261e;--ueb:#ff9d8c;--ok:#1f8a4c;--bad:#c2372b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -49,9 +49,23 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 14px;text-wrap:ba
 .found li{padding:4px 10px;border-radius:6px;background:var(--mark);color:#1d1a16;font-family:"PT Serif",Georgia,serif;font-size:16px}
 .found.num{counter-reset:n}.found.num li::before{counter-increment:n;content:counter(n) ". ";font-weight:700}
 .sum{display:grid;gap:10px;margin:10px 0 0}
-.sum div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:start}
+.sum div{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:8px;align-items:start}
 .sum b{padding:2px 8px;border-radius:6px;color:#1d1a16;text-align:center}
 .sum span{font-family:"PT Serif",Georgia,serif;font-size:16px}
+.sum h3{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.sum b.lg{font-size:15px}
+.wrap.sorting{grid-template-columns:minmax(0,1fr)}.wrap.sorting .steps{display:none}.wrap.sorting .task{position:static}.wrap.sorting .paper{justify-self:center;max-width:540px;width:100%}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:58px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin:0 0 16px}
+.chip{min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fffaf0,#463b30);color:var(--ink);font-weight:700;font-size:18px;touch-action:none}
+.chip.sel{border-color:var(--ink);box-shadow:0 0 0 3px #3b82f6}
+.chip.bad{border-color:var(--bad);animation:miss .5s}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.chip small{display:block;font:400 14px/1.3 "PT Serif",Georgia,serif;margin-top:3px}
+.box{min-height:220px;border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;background:light-dark(#faf6ee,#2f2821);text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.box h4{margin:0 0 4px;font-size:19px}
+.box.ready{border-color:#3b82f6;border-style:dashed}
+.box .chip{width:100%;text-align:left}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid4{grid-template-columns:minmax(0,1fr)}.box{min-height:96px}}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.task .sub{margin-bottom:8px}.count{margin-bottom:8px}.row{margin-top:8px}.btn{min-height:44px;padding:6px 14px}.task{top:0;z-index:5;margin:0 -14px;padding:8px 14px;background:var(--bg)}.card{padding:16px}.q{font-size:22px}.steps{margin-bottom:10px}h1{font-size:22px;margin-bottom:8px}.msg{min-height:0}}
 </style>
 <style>
@@ -59,18 +73,23 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 14px;text-wrap:ba
 .cases h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 4px}
 .cases p{margin:0 0 12px;color:var(--soft)}
 .files{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
-.file{flex:none;scroll-snap-align:start;width:180px;min-height:84px;text-align:left;padding:10px 12px 10px;border-radius:6px 14px 10px 10px;border:2px solid transparent;background:light-dark(#d9c49b,#5a4a33);color:var(--ink);display:flex;flex-direction:column;gap:4px;position:relative}
+.file{flex:1 0 150px;scroll-snap-align:start;min-height:84px;text-align:left;padding:10px 12px 10px;border-radius:6px 14px 10px 10px;border:2px solid transparent;background:light-dark(#d9c49b,#5a4a33);color:var(--ink);display:flex;flex-direction:column;gap:4px;position:relative}
 .file::before{content:"";position:absolute;top:-8px;left:10px;width:64px;height:10px;border-radius:6px 6px 0 0;background:inherit}
 .file small{font-size:13px;font-weight:700;color:var(--soft)}
 .file span{font-size:15px;line-height:1.25}
 .file[aria-current=true]{border-color:var(--ink);background:light-dark(#f3e6c8,#7a6646)}
 .file .ok{position:absolute;top:8px;right:10px;font-size:13px;font-weight:700;color:var(--ok)}
+.modes{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:light-dark(#dccdb2,#463b30);margin:6px 0 10px}
+.modes button{min-height:44px;padding:6px 16px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:700}
+.modes button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.modes button:focus-visible{outline:3px solid #3b82f6}
 .file:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
-@media(max-width:760px){.file{width:150px;min-height:72px}.cases p{display:none}}
+@media(max-width:760px){.file{flex:0 0 150px;min-height:72px}.cases p{font-size:15px}}
 </style>
 <nav class="cases" aria-label="Fälle">
-  <h1>Unfall-Ermittler: Finde die W-Fragen</h1>
-  <p>Wähle einen Fall aus der Akte.</p>
+  <h1>Unfall-Ermittler</h1>
+  <div class="modes" role="group" aria-label="Modus"><button data-m="w" aria-pressed="true">W-Fragen ermitteln</button><button data-m="v" aria-pressed="false">Verben sammeln</button></div>
+  <p id="lead">Wähle einen Fall aus der Akte.</p>
   <div class="files" id="files"></div>
 </nav>
 <main class="wrap">
@@ -85,6 +104,7 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 14px;text-wrap:ba
   clip-path:polygon(0 1%,6% 0,14% .8%,25% .2%,37% 1%,50% .1%,62% .9%,75% .2%,88% 1%,100% .3%,99.4% 20%,100% 45%,99.5% 70%,100% 99%,90% 99.6%,76% 99%,62% 100%,48% 99.2%,33% 100%,18% 99.3%,5% 100%,0 99.2%,.6% 75%,0 50%,.5% 25%)}
 .rubrik{display:flex;justify-content:space-between;font:700 12px/1 "PT Serif",Georgia,serif;letter-spacing:.02em;border-bottom:1px solid #1b1915;padding-bottom:6px;margin-bottom:14px;color:#3d3a33}
 .paper h2{font:700 clamp(32px,4vw,42px)/1.05 "PT Serif",Georgia,serif;text-align:center;margin:0 0 18px}
+.text p{margin:0 0 .75em}.text p:last-child{margin:0}
 .text{font:17px/1.5 "PT Serif",Georgia,serif;text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:0}
 .w{cursor:pointer;border-radius:3px;padding:0 1px;margin:0 -1px;transition:background-color .25s}
 .w:hover{background:rgb(0 0 0/.07);box-shadow:0 2px 0 rgb(0 0 0/.25)}
@@ -94,11 +114,26 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 14px;text-wrap:ba
 @keyframes miss{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .w.miss{text-decoration:underline wavy #c2372b;text-underline-offset:3px}
 .place{font-weight:700}
+body.vmode .ph.on{background:none;padding:0;margin:0}body.vmode .steps{display:none}
+body.vmode .w.hit{cursor:pointer}
+@media(max-width:760px){body.vmode .task{position:static;margin:0;padding:0}}
+.w.vfound{color:#8f1d14;font-weight:700;text-decoration:underline 2px;text-underline-offset:3px;cursor:default}
+.w.vhint{outline:3px dashed #b3261e;outline-offset:2px}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;padding:18px 12px;margin-top:14px;border-radius:50% / 40%;background:light-dark(#fbf3e6,#2f2821);min-height:150px;font-family:"PT Serif",Georgia,serif}
+.cloud.empty{display:grid;place-items:center;color:var(--soft);font:16px Andika,sans-serif;text-align:center}
+.cw{border:0;background:none;padding:2px 4px;font-weight:700;line-height:1.1;cursor:default;border-radius:8px;font-family:inherit}
+.cw sup{font-size:12px;color:var(--soft);margin-left:2px}
+.cloud.picking .cw{cursor:pointer}.cloud.picking .cw:hover{background:light-dark(#efe4d0,#463b30)}
+.cw.sel{background:light-dark(#fff1a8,#5a4d1c);box-shadow:0 0 0 2px var(--ink)}
+.cw.new{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+.heft{columns:2;gap:24px;margin:8px 0 14px;padding-left:1.6em;font:700 24px/1.7 Andika,sans-serif}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
 </style>
   <article class="paper" aria-label="Zeitungsartikel">
     <div class="rubrik"><span>Polizeibericht</span><span id="town"></span></div>
     <h2 id="head"></h2>
-    <p class="text" id="art"></p>
+    <div class="text" id="art"></div>
   </article>
 </main>
 
