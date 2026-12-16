@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weihnachten in aller Welt</title>
+<meta name="claude:search" content="Interaktive Lern-App für die Grundschule: Auf einer Weltkarte sind sechs Länder mit Fragezeichen markiert. Ein Klick öffnet einen Lesetext über Weihnachten in diesem Land, aufgeteilt in vier Abschnitte. Die Kinder klicken die wichtigen Infos im Text an, die auf einem Notizzettel gesammelt werden, und können danach ein Quiz mit vielen Fragen spielen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Andika:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF7EF,#14261C);--card:light-dark(#FFFDF8,#1D3528);--ink:light-dark(#1F2A24,#F3EEE2);--soft:light-dark(#4A564F,#C9D6CC);--red:light-dark(#C8372D,#F06B5F);--green:light-dark(#1F6B45,#6FCF97);--gold:#E8B04A;--line:light-dark(#E6DCC6,#2E4A3A);--hi:light-dark(#FFE9A8,#5C4A12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'Andika',Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,button{font-family:'Fredoka',Verdana,sans-serif}
+button{cursor:pointer;font-size:17px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header style="background:var(--red);color:#FFFDF8">
+<style>
+.top{max-width:1240px;margin:0 auto;padding:16px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(28px,4.4vw,46px);line-height:1.05;font-weight:700}
+.top p{margin:0;font-size:18px;opacity:.95}
+.tools{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.count{background:#FFFDF8;color:#8E2620;border-radius:999px;padding:6px 16px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px}
+.qbtn{min-height:44px;border-radius:999px;border:3px solid #FFFDF8;background:var(--gold);color:#3A2A10;font-weight:700;padding:4px 18px;font-size:18px}
+.qbtn.locked{background:transparent;color:#FFFDF8;opacity:.85;font-weight:600}
+</style>
+<div class="top">
+<div><h1>Weihnachten in aller Welt</h1><p>Wie feiern die Menschen in anderen Ländern?</p></div>
+<div class="tools"><div class="count" id="count">0 von 6 erforscht</div><button class="qbtn locked" id="qbtn">Quiz-Modus</button></div>
+</div>
+</header>
+
+<main>
+<section id="mapView">
+<style>
+.task{font-size:20px;margin:6px 0 16px}
+.task b{color:var(--red)}
+.msg{background:var(--hi);border-radius:14px;padding:10px 16px;margin:0 0 16px;font-size:18px}
+.mapbox{position:relative;background:#FFFDF8;border:3px solid var(--line);border-radius:24px;padding:12px}
+.mapbox img{display:block;width:100%;height:auto}
+.pins{position:absolute;inset:12px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(20px,2.7vw,36px);aspect-ratio:1;border-radius:50%;border:3px solid #FFFDF8;background:var(--red);color:#FFFDF8;font-weight:700;font-size:clamp(13px,1.7vw,22px);line-height:1;padding:0;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);animation:pulse 2s ease-in-out infinite}
+.pin.done{background:#1F6B45;animation:none}
+.pin:hover{transform:translate(-50%,-50%) scale(1.25);z-index:2}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(200,55,45,.25),0 2px 6px rgba(0,0,0,.35)}}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:20px}
+.list button{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:56px;padding:10px 16px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:20px;text-align:left}
+.list button span{width:30px;height:30px;border-radius:8px;border:3px solid var(--soft);display:grid;place-items:center;font-size:18px;flex:none}
+.list button.done span{background:#1F6B45;border-color:#1F6B45;color:#FFFDF8}
+.lh{margin:28px 0 0;font-size:24px;color:var(--green)}
+</style>
+<p class="task">Klicke auf ein <b>Fragezeichen</b> auf der Karte. Finde heraus, wie dort Weihnachten gefeiert wird!</p>
+<p class="msg" id="mapMsg" hidden></p>
+<div class="mapbox">
+<img src="map.webp" width="1440" height="867" alt="Weltkarte mit sechs markierten Ländern">
+<div class="pins" id="pins"></div>
+</div>
+<h2 class="lh">Über diese Länder habe ich etwas gelernt:</h2>
+<div class="list" id="list"></div>
+</section>
+
+<section id="readView" hidden>
+<style>
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.back{min-height:48px;padding:8px 18px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.bar h2{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;display:flex;align-items:center;gap:14px}
+.bar h2 svg{width:60px;height:40px;border-radius:6px;box-shadow:0 0 0 2px var(--line);flex:none}
+.read{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:960px){.read{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tab{min-height:64px;padding:8px 10px;border-radius:16px 16px 0 0;border:3px solid var(--line);border-bottom:0;background:light-dark(#EFE6D3,#24402F);color:var(--soft);font-weight:600;font-size:clamp(14px,1.5vw,18px);line-height:1.2;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.tab i{font-style:normal;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--soft);color:var(--bg);display:grid;place-items:center;font-size:14px;flex:none}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink);border-color:var(--red)}
+.tab[aria-selected=true] i{background:var(--red);color:#FFFDF8}
+.tab.full i{background:var(--green)!important;color:#FFFDF8}
+.panel{background:var(--card);border:3px solid var(--red);border-radius:0 0 24px 24px;padding:clamp(20px,3.5vw,40px)}
+.panel h3{margin:0 0 12px;font-size:clamp(24px,3vw,34px);color:var(--red);line-height:1.1}
+.panel p{margin:0 0 16px;font-size:clamp(19px,2vw,22px);line-height:1.8;max-width:62ch}
+.job{background:light-dark(#F3EEE2,#24402F);border-radius:16px;padding:12px 16px;margin:0 0 20px;font-size:17px}
+.job b{font-family:'Fredoka',sans-serif;font-size:18px}
+.job ul{margin:6px 0 8px;padding-left:22px}
+.job li.ok{color:var(--green);font-weight:700}
+.hint{min-height:44px;border-radius:12px;border:2px solid var(--soft);background:transparent;color:var(--ink);padding:4px 14px;font-size:16px}
+.k{cursor:pointer;border-radius:6px;transition:background .2s}
+.k.found{background:var(--hi);box-shadow:inset 0 -3px 0 var(--green);font-weight:700}
+.k.flash{outline:3px dashed var(--gold);outline-offset:2px}
+.k.pop{animation:pop .35s}
+@keyframes pop{50%{background:#9BE3B5}}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.nav button{min-height:52px;padding:8px 22px;border-radius:14px;border:0;background:var(--green);color:#FFFDF8;font-weight:600;font-size:19px}
+.nav button:disabled{opacity:.35;cursor:default}
+.notes{background:var(--card);border:3px dashed var(--green);border-radius:20px;padding:18px 18px 8px;position:sticky;top:16px}
+.notes h3{margin:0 0 4px;font-size:26px;color:var(--green)}
+.notes .sub{margin:0 0 12px;font-size:15px;color:var(--soft)}
+.notes h4{margin:12px 0 4px;font-size:17px;line-height:1.25}
+.notes ul{margin:0 0 6px;padding-left:20px;font-size:17px;line-height:1.45}
+.notes .empty{color:var(--soft);font-size:16px;margin:0 0 6px}
+.notes .grp{border-top:2px solid var(--line);padding-top:4px}
+.notes .grp:first-of-type{border-top:0}
+.win{background:var(--green);color:#FFFDF8;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:17px;line-height:1.45}
+.win b{font-family:'Fredoka',sans-serif;font-size:20px}
+@media(max-width:640px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{border-radius:14px;border-bottom:3px solid var(--line)}.panel{border-radius:24px;margin-top:8px}.notes{position:static}}
+</style>
+<div class="bar">
+<button class="back" id="back">← Zur Weltkarte</button>
+<h2 id="title"></h2>
+</div>
+<div class="read">
+<div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="panel" role="tabpanel" id="panel"></div>
+<div class="nav">
+<button id="prev">← Zurück</button>
+<button id="next">Weiter →</button>
+</div>
+</div>
+<aside class="notes" id="notes" aria-live="polite"></aside>
+</div>
+</section>
+
+<section id="quizView" hidden>
+<style>
+.qwrap{max-width:820px;margin:0 auto}
+.qhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.qhead h2{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chips button{min-height:44px;border-radius:999px;border:3px solid var(--line);background:var(--card);color:var(--ink);padding:4px 16px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qcard{background:var(--card);border:3px solid var(--gold);border-radius:24px;padding:clamp(20px,4vw,40px)}
+.qmeta{display:flex;justify-content:space-between;gap:10px;font-family:'Fredoka',sans-serif;font-weight:600;color:var(--soft);margin-bottom:8px}
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:20px}
+.prog div{height:100%;background:var(--gold);transition:width .3s}
+.qq{margin:0 0 20px;font-size:clamp(24px,3vw,32px);line-height:1.25}
+.opts{display:grid;gap:12px}
+.opt{min-height:60px;text-align:left;border-radius:16px;border:3px solid var(--line);background:light-dark(#FBF7EF,#24402F);color:var(--ink);padding:10px 18px;font-size:clamp(18px,2vw,21px);font-weight:500;font-family:'Andika',sans-serif}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.right{background:#1F6B45;border-color:#1F6B45;color:#FFFDF8;font-weight:700}
+.opt.wrong{background:#C8372D;border-color:#C8372D;color:#FFFDF8}
+.opt:disabled{cursor:default}
+.fb{margin:18px 0 0;font-size:19px;border-radius:14px;padding:12px 16px;background:light-dark(#F3EEE2,#24402F)}
+.fb b{font-family:'Fredoka',sans-serif;font-size:21px}
+.qnav{display:flex;justify-content:flex-end;gap:12px;margin-top:18px;flex-wrap:wrap}
+.qnav button{min-height:52px;padding:8px 22px;border-radius:14px;border:0;background:var(--green);color:#FFFDF8;font-weight:600;font-size:19px}
+.qnav button.alt{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.score{text-align:center}
+.score .big{font-family:'Fredoka',sans-serif;font-size:clamp(64px,10vw,110px);line-height:1;color:var(--green);margin:10px 0}
+.score p{font-size:22px;margin:0 0 8px}
+</style>
+<div class="qwrap">
+<div class="qhead"><button class="back" id="qback">← Zur Weltkarte</button><h2>Quiz: Weihnachten in aller Welt</h2></div>
+<div class="chips" id="chips"></div>
+<div class="qcard" id="qcard"></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const F={
+de:'<rect width="3" height="1" fill="#1A1A1A"/><rect y="1" width="3" height="1" fill="#D72828"/><rect y="2" width="3" height="1" fill="#F2C230"/>',
+us:Array.from({length:13},(_,i)=>`<rect y="${i*3/13}" width="4.5" height="${3/13}" fill="${i%2?'#F7F7F2':'#B22234'}"/>`).join('')+'<rect width="1.8" height="1.62" fill="#3C3B6E"/>',
+mx:'<rect width="1.5" height="3" fill="#0B6B45"/><rect x="1.5" width="1.5" height="3" fill="#F7F7F2"/><rect x="3" width="1.5" height="3" fill="#C8283B"/><circle cx="2.25" cy="1.5" r=".4" fill="#8B5A2B"/>',
+no:'<rect width="4.5" height="3" fill="#BA2D37"/><rect x="1.2" width=".8" height="3" fill="#F7F7F2"/><rect y="1.1" width="4.5" height=".8" fill="#F7F7F2"/><rect x="1.4" width=".4" height="3" fill="#1F3A6B"/><rect y="1.3" width="4.5" height=".4" fill="#1F3A6B"/>',
+fr:'<rect width="1.5" height="3" fill="#24439C"/><rect x="1.5" width="1.5" height="3" fill="#F7F7F2"/><rect x="3" width="1.5" height="3" fill="#D9363E"/>',
+it:'<rect width="1.5" height="3" fill="#1F8C4E"/><rect x="1.5" width="1.5" height="3" fill="#F7F7F2"/><rect x="3" width="1.5" height="3" fill="#D9363E"/>'
+};
+const flag=k=>`<svg viewBox="0 0 ${k==='de'?'3 3':'4.5 3'}" preserveAspectRatio="none" aria-hidden="true">${F[k]}</svg>`;
+const HEADS=['Schmuck und Dekoration','Das Essen an Weihnachten','Wer bringt die Geschenke?','Wichtige Traditionen'];
+// Fragen genau wie im Arbeitsblatt (Raster)
+const Q={deko:'Womit werden die Häuser geschmückt?',wann:'Wann wird gefeiert und gegessen?',essen:'Was gibt es zu essen?',nach:'Was gibt es zum Nachtisch?',wer:'Wer bringt die Geschenke?',wanng:'Wann gibt es die Geschenke?',kinder:'Was machen die Kinder?',trad:'Wichtige Traditionen'};
+const QT=[['deko'],['wann','essen','nach'],['wer','wanng','kinder'],['trad']];
+// {frage|Textstelle} = anklickbare Info
+const L=[
+{id:'deutschland',k:'de',name:'Deutschland',x:48.82,y:30.57,t:[
+['In Deutschland ist Weihnachten eine festliche Zeit, in der Familien zusammenkommen, um die Freude der Feiertage zu teilen. Die Menschen schmücken ihre Häuser mit {deko|bunten Lichtern}, {deko|glitzerndem Lametta} und {deko|festlichen Kränzen}. Viele Familien stellen auch einen {deko|geschmückten Weihnachtsbaum} im Wohnzimmer auf, den sie gemeinsam schmücken.'],
+['Ein besonderer Teil des deutschen Weihnachtsfestes ist das festliche Essen. {wann|Am Heiligen Abend, dem 24. Dezember}, versammeln sich Familien, um gemeinsam zu essen. Traditionelle Gerichte sind zum Beispiel der Weihnachtsbraten, oft {essen|Gans oder Ente}, begleitet von {essen|Kartoffeln und Rotkohl}. Als Nachtisch gibt es köstliche Leckereien wie {nach|Stollen, Lebkuchen und Plätzchen}.'],
+['Die Geschenke in Deutschland werden von „{wer|dem Weihnachtsmann}“ oder „{wer|dem Christkind}“ gebracht. Der Weihnachtsmann ist oft als freundlicher Mann mit einem roten Mantel, einer Mütze und einem Rauschebart dargestellt. Das Christkind hingegen wird als himmlisches Wesen mit goldenem Haar und einem Engelsgesicht beschrieben. Kinder freuen sich darauf, {wanng|am Heiligen Abend} {kinder|ihre Geschenke zu öffnen}, die unter dem geschmückten Weihnachtsbaum liegen.'],
+['Eine wichtige Tradition in Deutschland ist das {trad|Singen von Weihnachtsliedern}. Familien versammeln sich oft um den Weihnachtsbaum, singen gemeinsam Lieder und öffnen dann die Geschenke. Ein weiterer Brauch ist der {trad|Adventskalender}, der die Tage bis Weihnachten zählt. Jeden Tag öffnen Kinder ein Türchen und finden eine kleine Überraschung.','So feiern die Menschen in Deutschland das festliche Weihnachtsfest mit Liebe, Essen, Geschenken und traditionellen Bräuchen.']]},
+{id:'usa',k:'us',name:'USA',full:'den USA',x:15.97,y:40.37,t:[
+['In den USA ist Weihnachten eine aufregende Zeit, die mit festlicher Dekoration und fröhlicher Stimmung gefüllt ist. Familien schmücken ihre Häuser mit {deko|funkelnden Lichtern}, {deko|bunten Girlanden} und {deko|festlichen Fensterdekorationen}. Viele Menschen stellen einen {deko|geschmückten Weihnachtsbaum} auf, den sie mit glitzernden Kugeln und schimmerndem Lametta schmücken.'],
+['Das Weihnachtsessen in den USA ist besonders lecker. Familien kommen {wann|am Heiligen Abend oder am ersten Weihnachtstag} zusammen, um gemeinsam zu schlemmen. Traditionelle Gerichte können {essen|Truthahn mit Füllung}, {essen|Kartoffelpüree}, {essen|Preiselbeersoße} und Gemüse sein. Ein süßer Abschluss bildet oft der {nach|Pumpkin Pie}, ein Kürbiskuchen, oder köstliche {nach|Plätzchen}.'],
+['In den USA bringt der „{wer|Santa Claus}“ oder „Weihnachtsmann“ die Geschenke. Er ist bekannt für seinen roten Anzug, seinen Rauschebart und seinen prall gefüllten Geschenkesack. Kinder {kinder|schreiben oft Briefe an den Weihnachtsmann} und {kinder|hinterlassen Kekse und Milch} für ihn als Dankeschön. {wanng|Am Morgen des 25. Dezember} finden die Kinder dann festlich eingepackte Geschenke unter dem Weihnachtsbaum.'],
+['Eine beliebte Tradition in den USA ist das {trad|Singen von Weihnachtsliedern}, manchmal sogar von Tür zu Tür. Viele Familien schauen auch gemeinsam Weihnachtsfilme oder besuchen festliche Veranstaltungen wie {trad|Paraden und Lichterumzüge}. Ein weiterer Brauch ist das Öffnen von Adventskalendern, um die Tage bis Weihnachten zu zählen und kleine Überraschungen zu entdecken.','So wird Weihnachten in den USA mit fröhlichem Schmuck, köstlichem Essen, dem Besuch des Weihnachtsmanns und traditionellen Bräuchen gefeiert.']]},
+{id:'mexiko',k:'mx',name:'Mexiko',x:12.36,y:50.75,t:[
+['In Mexiko ist Weihnachten eine farbenfrohe und festliche Zeit, die mit traditionellen Bräuchen und herzlicher Gastfreundschaft gefeiert wird. Die Häuser werden mit {deko|bunten Papiergirlanden}, {deko|farbenprächtigen Piñatas} und {deko|leuchtenden Kerzen} geschmückt. In vielen Städten gibt es auch lebhafte Weihnachtsmärkte, auf denen die Menschen Geschenke kaufen und festliche Leckereien genießen.'],
+['Das Weihnachtsessen in Mexiko ist besonders köstlich. {wann|Am Heiligen Abend, La Nochebuena genannt}, versammeln sich Familien zu einem festlichen Festmahl. Traditionelle Gerichte sind zum Beispiel {essen|Tamales} (mit Fleisch oder Süßigkeiten gefüllte Teigwaren), {essen|Pozole} (eine würzige Suppe) und {essen|Bacalao} (Stockfisch). Als süßer Abschluss gibt es oft {nach|Buñuelos}, knusprige Teigkreise mit Zimt und Zucker.'],
+['In Mexiko bringt nicht nur der {wer|Weihnachtsmann}, sondern auch „{wer|Die Heiligen Drei Könige}“ (Los Reyes Magos) Geschenke. Die Kinder stellen am Vorabend des {wanng|Dreikönigstags (6. Januar)} {kinder|ihre Schuhe auf}, und am Morgen finden sie kleine Überraschungen und Süßigkeiten. Dieser Tag wird oft mit Festen und Umzügen gefeiert.'],
+['Eine bedeutende Tradition in Mexiko ist die {trad|Posada}, eine Darstellung der Suche von Maria und Josef nach einer Herberge. Gemeinschaften organisieren Prozessionen, bei denen die Teilnehmer von Haus zu Haus ziehen und um Einlass bitten. Die Feier endet mit Essen, Musik und Piñatas für die Kinder.','Eine weitere festliche Tradition ist die {trad|Misa de Gallo}, die Mitternachtsmesse am Heiligen Abend. Familien gehen zusammen in die Kirche, um die Geburt Jesu zu feiern, und danach gibt es oft ein festliches Mahl zu Hause.','So wird Weihnachten in Mexiko mit farbenfrohen Dekorationen, schmackhaftem Essen, den Geschenken der Heiligen Drei Könige und traditionellen Bräuchen voller Freude gefeiert.']]},
+{id:'norwegen',k:'no',name:'Norwegen',x:48.61,y:25.61,t:[
+['In Norwegen ist Weihnachten eine zauberhafte Zeit, die von gemütlicher Atmosphäre und traditionellen Bräuchen geprägt ist. Die Häuser werden mit {deko|Kerzen}, {deko|Lichtern} und traditionellen norwegischen Weihnachtsdekorationen geschmückt. Viele Familien stellen einen Weihnachtsbaum auf, den sie liebevoll mit handgefertigten Schmuckstücken und {deko|kleinen roten Herzen} schmücken.'],
+['Das norwegische Weihnachtsessen ist herzhaft und festlich. {wann|Am Heiligabend, genannt „Julaften“}, versammeln sich Familien zu einem opulenten Mahl. Traditionelle Gerichte sind {essen|Lutefisk} (getrockneter Fisch in einer Lauge), {essen|Ribbe} (gebratener Schweinebauch) und {essen|Pinnekjøtt} (gesalzenes und getrocknetes Lammfleisch). Leckere Nachspeisen wie {nach|Risengrynsgrøt (Reisbrei)} und {nach|Kransekake (Mandelkringel)} stehen ebenfalls auf dem Festtagsmenü.'],
+['In Norwegen bringt der „{wer|Julenisse}“ oder der Weihnachtswichtel die Geschenke. Er ist oft als freundlicher, bärtiger Mann mit roter Mütze dargestellt. Die Kinder stellen {wanng|am Heiligabend} oft {kinder|eine Schüssel mit Reisbrei nach draußen} als Geschenk für den Julenisse, in der Hoffnung, dass er ihnen im Gegenzug Geschenke bringt.'],
+['Eine wichtige Tradition in Norwegen ist das {trad|Singen von Weihnachtsliedern}. Familien versammeln sich um den Weihnachtsbaum, singen gemeinsam Lieder und öffnen dann die Geschenke. Die Adventszeit wird mit einem Adventskranz und dem täglichen Anzünden von Kerzen gefeiert. Auch der Besuch der Mitternachtsmesse in der Kirche ist für viele Norweger ein bedeutender Teil der Weihnachtsfeierlichkeiten.','Eine weitere liebgewonnene Tradition ist „{trad|Julebukk}“, bei der Kinder als Weihnachtsfiguren verkleidet von Tür zu Tür gehen und Süßigkeiten sammeln. Dies verleiht der Vorweihnachtszeit eine fröhliche und gesellige Atmosphäre.','So wird Weihnachten in Norwegen mit festlicher Dekoration, köstlichem Essen und dem freundlichen Julenisse gefeiert.']]},
+{id:'frankreich',k:'fr',name:'Frankreich',x:45.97,y:33.45,t:[
+['In Frankreich wird Weihnachten als eine festliche und gemütliche Zeit erlebt, die von kulturellem Reichtum und kulinarischem Genuss geprägt ist. Die Straßen und Häuser werden mit {deko|funkelnden Lichtern}, {deko|dekorativen Girlanden} und {deko|festlichem Fensterschmuck} geschmückt. Der Weihnachtsbaum, „{deko|le sapin de Noël}“, ist ein wichtiges Element der festlichen Dekoration in den französischen Häusern.'],
+['Das französische Weihnachtsessen ist ein wahrer Gaumenschmaus. {wann|Am Heiligabend, „le réveillon“}, kommen Familien zusammen, um gemeinsam zu speisen. Traditionelle Gerichte können {essen|Gänseleberpastete}, {essen|Austern}, {essen|Truthahn mit Kastanienfüllung} und köstliche Desserts wie {nach|Bûche de Noël} (eine baumstammförmige Torte) sein. Champagner und edle Weine begleiten das festliche Mahl.'],
+['In Frankreich werden die Geschenke von „{wer|Père Noël}“, dem Weihnachtsmann, gebracht. Er ist als freundlicher älterer Mann mit einem roten Mantel und einer prächtigen Mütze bekannt. Die Kinder stellen {wanng|am Heiligabend} oft {kinder|ihre Schuhe vor den Kamin}, in der Hoffnung, dass Père Noël sie mit Geschenken füllt.'],
+['Eine wichtige Tradition in Frankreich ist das „{trad|Réveillon de Noël}“, das festliche Mahl am Heiligabend. Die Familie kommt zusammen, um bis Mitternacht zu essen und zu feiern. In einigen Regionen gibt es auch den Brauch des „Père Fouettard“, der mit Père Noël reist und freche Kinder erschreckt.','Das {trad|Singen von Weihnachtsliedern}, genannt „chants de Noël“, ist ebenfalls eine beliebte Tradition. Familien und Gemeinschaften versammeln sich, um bekannte Lieder wie „Petit Papa Noël“ zu singen und die festliche Atmosphäre zu genießen.','In Frankreich wird Weihnachten mit stilvoller Dekoration, exquisitem Essen, den Geschenken des Père Noël und tief verwurzelten Traditionen gefeiert, die die französische Kultur und Gastfreundschaft widerspiegeln.']]},
+{id:'italien',k:'it',name:'Italien',x:49.72,y:35.18,t:[
+['In Italien ist Weihnachten eine festliche Zeit, die von tiefer Tradition, köstlichem Essen und herzlicher Gemeinschaft geprägt ist. Die Straßen und Piazzen werden mit {deko|Lichtern}, {deko|Girlanden} und {deko|Weihnachtsschmuck} geschmückt. In vielen Städten gibt es auch lebendige Weihnachtsmärkte, auf denen die Menschen Geschenke kaufen und lokale Köstlichkeiten genießen können.'],
+['Das italienische Weihnachtsessen, „Il Cenone di Natale“, ist ein kulinarischer Höhepunkt. {wann|Am Heiligabend} kommen Familien zusammen, um festliche Spezialitäten zu genießen. Traditionelle Gerichte können {nach|Panettone} (ein süßes Weihnachtsgebäck), {essen|Lasagne}, {essen|gebratene Fische wie Baccalà} und köstliche Desserts wie {nach|Pandoro} (ein festlicher Kuchen) sein. Wein und Prosecco begleiten das üppige Mahl.'],
+['In Italien bringen „{wer|La Befana}“ oder „{wer|Babbo Natale}“ die Geschenke. La Befana, eine freundliche Hexe, bringt die Geschenke {wanng|in der Nacht vom 5. auf den 6. Januar}. Babbo Natale, der italienische Weihnachtsmann, ist auch eine beliebte Figur, die Geschenke an Kinder verteilt.'],
+['Eine wichtige Tradition in Italien ist die Mitternachtsmesse, „{trad|La Messa di Mezzanotte}“, die am Heiligabend gefeiert wird. Familien besuchen oft die Kirche, um die Geburt Jesu zu feiern. Nach der Messe versammeln sich die Menschen zu einem festlichen Abendessen.','Ein weiterer bedeutender Brauch sind die „{trad|Zampognari}“: Hirtenmusikanten ziehen mit Dudelsäcken durch die Straßen und spielen traditionelle Weihnachtslieder. In einigen Regionen gibt es auch Krippenspiele, „Il Presepio“, die die Weihnachtsgeschichte darstellen.','So wird Weihnachten in Italien mit festlicher Dekoration, köstlichem Essen, den Geschenken von La Befana und Babbo Natale und tief verwurzelten Traditionen gefeiert, die die italienische Kultur und die Bedeutung von Familie betonen.']]}
+];
+// Infos aus dem Text auslesen
+const RX=/\{(\w+)\|([^}]+)\}/g;
+for(const c of L){c.keys=[];c.t.forEach((ps,ti)=>ps.forEach(p=>{for(const m of p.matchAll(RX))c.keys.push({id:c.id+'-'+c.keys.length,q:m[1],txt:m[2],tab:ti})}))}
+const QUIZ=[
+['de','Wer bringt in Deutschland die Geschenke?','Der Weihnachtsmann oder das Christkind',['La Befana','Der Julenisse','Die Heiligen Drei Könige']],
+['de','Was zählt in Deutschland die Tage bis Weihnachten?','Der Adventskalender',['Die Piñata','Der Panettone','Die Posada']],
+['de','Was essen viele Familien in Deutschland am Heiligen Abend?','Gans oder Ente mit Kartoffeln und Rotkohl',['Tamales und Pozole','Lutefisk und Ribbe','Austern und Gänseleberpastete']],
+['de','Wie wird das Christkind beschrieben?','Mit goldenem Haar und einem Engelsgesicht',['Mit rotem Anzug und Rauschebart','Als Wichtel mit roter Mütze','Als Hexe auf einem Besen']],
+['de','Wann öffnen Kinder in Deutschland ihre Geschenke?','Am Heiligen Abend',['Am Morgen des 25. Dezember','Am 6. Januar','An Silvester']],
+['de','Welche Leckereien gibt es in Deutschland als Nachtisch?','Stollen, Lebkuchen und Plätzchen',['Pumpkin Pie','Buñuelos','Bûche de Noël']],
+['us','Was hinterlassen Kinder in den USA für Santa Claus?','Kekse und Milch',['Eine Schüssel Reisbrei','Ihre Schuhe','Eine Kerze']],
+['us','Wann finden Kinder in den USA ihre Geschenke?','Am Morgen des 25. Dezember',['Am Heiligen Abend','Am 6. Januar','In der Nacht vom 5. auf den 6. Januar']],
+['us','Was ist ein Pumpkin Pie?','Ein Kürbiskuchen',['Ein Apfelkuchen','Eine würzige Suppe','Ein Fischgericht']],
+['us','Was gibt es in den USA oft zum Weihnachtsessen?','Truthahn mit Füllung',['Gans mit Rotkohl','Lasagne','Pozole']],
+['us','Was schreiben Kinder in den USA oft?','Briefe an den Weihnachtsmann',['Briefe an La Befana','Weihnachtsgedichte für die Schule','Briefe an die Heiligen Drei Könige']],
+['us','Welche festlichen Veranstaltungen besuchen viele Familien in den USA?','Paraden und Lichterumzüge',['Posadas','Julebukk','Krippenspiele']],
+['mx','Wer bringt in Mexiko außer dem Weihnachtsmann Geschenke?','Die Heiligen Drei Könige',['Das Christkind','Père Fouettard','Der Julenisse']],
+['mx','Was stellen Kinder in Mexiko vor dem 6. Januar auf?','Ihre Schuhe',['Eine Schüssel Reisbrei','Kekse und Milch','Einen Adventskranz']],
+['mx','Was ist die Posada?','Eine Darstellung, wie Maria und Josef eine Herberge suchen',['Ein Kuchen mit Zimt','Ein Weihnachtslied','Ein Weihnachtswichtel']],
+['mx','Wie heißt der Heilige Abend in Mexiko?','La Nochebuena',['Julaften','Le réveillon','Il Cenone']],
+['mx','Was sind Tamales?','Gefüllte Teigwaren',['Eine würzige Suppe','Stockfisch','Teigkreise mit Zimt und Zucker']],
+['mx','Was ist die Misa de Gallo?','Die Mitternachtsmesse am Heiligen Abend',['Ein großes Festessen','Ein Umzug mit Piñatas','Ein Weihnachtsmarkt']],
+['mx','Womit werden die Häuser in Mexiko geschmückt?','Papiergirlanden, Piñatas und Kerzen',['Kleine rote Herzen','Lametta und Kränze','Dudelsäcke']],
+['no','Wer bringt in Norwegen die Geschenke?','Der Julenisse',['Babbo Natale','Das Christkind','Santa Claus']],
+['no','Was stellen Kinder in Norwegen für den Julenisse nach draußen?','Eine Schüssel mit Reisbrei',['Kekse und Milch','Ihre Schuhe','Einen Brief']],
+['no','Wie heißt der Heiligabend in Norwegen?','Julaften',['La Nochebuena','Le réveillon','Julebukk']],
+['no','Womit schmücken viele Familien in Norwegen ihren Weihnachtsbaum?','Mit kleinen roten Herzen',['Mit Piñatas','Mit Feuerwerk','Mit Kastanien']],
+['no','Was ist Julebukk?','Kinder gehen verkleidet von Tür zu Tür und sammeln Süßigkeiten',['Ein Fischgericht','Ein Weihnachtsbaum','Ein Adventskranz']],
+['no','Was ist Lutefisk?','Getrockneter Fisch in einer Lauge',['Gebratener Schweinebauch','Ein Mandelkringel','Ein Reisbrei']],
+['no','Was ist Kransekake?','Ein Mandelkringel',['Ein Reisbrei','Eine Suppe','Gesalzenes Lammfleisch']],
+['fr','Wer bringt in Frankreich die Geschenke?','Père Noël',['Babbo Natale','Das Christkind','Der Julenisse']],
+['fr','Wohin stellen Kinder in Frankreich ihre Schuhe?','Vor den Kamin',['Vor die Haustür','Unter das Bett','Ans Fenster']],
+['fr','Was ist die Bûche de Noël?','Eine Torte in Form eines Baumstamms',['Ein Weihnachtslied','Ein Weihnachtsbaum','Ein Brot mit Kastanien']],
+['fr','Wer ist Père Fouettard?','Er reist mit Père Noël und erschreckt freche Kinder',['Ein berühmter Koch','Der Bruder vom Julenisse','Ein Hirtenmusikant']],
+['fr','Wie lange essen und feiern Familien beim Réveillon de Noël?','Bis Mitternacht',['Bis zum Mittag','Nur eine Stunde','Drei Tage lang']],
+['fr','Wie heißt der Weihnachtsbaum auf Französisch?','le sapin de Noël',['la bûche de Noël','le réveillon','chants de Noël']],
+['fr','Welches bekannte Lied singen Familien in Frankreich?','Petit Papa Noël',['La Nochebuena','Julebukk','La Messa di Mezzanotte']],
+['it','Wer ist La Befana?','Eine freundliche Hexe, die Geschenke bringt',['Ein Weihnachtskuchen','Eine Kirche in Rom','Ein Weihnachtswichtel']],
+['it','Wann bringt La Befana die Geschenke?','In der Nacht vom 5. auf den 6. Januar',['Am Heiligen Abend','Am Morgen des 25. Dezember','An Silvester']],
+['it','Wie heißt der Weihnachtsmann in Italien?','Babbo Natale',['Père Noël','Santa Claus','Julenisse']],
+['it','Was ist Panettone?','Ein süßes Weihnachtsgebäck',['Eine Nudelsuppe','Ein gebratener Fisch','Ein Weihnachtslied']],
+['it','Wer sind die Zampognari?','Hirtenmusikanten mit Dudelsäcken',['Weihnachtswichtel','Die Heiligen Drei Könige','Köche beim Festessen']],
+['it','Was ist Il Presepio?','Ein Krippenspiel mit der Weihnachtsgeschichte',['Ein Kuchen','Ein Getränk','Ein Weihnachtsmarkt']],
+['it','Wie heißt die Mitternachtsmesse in Italien?','La Messa di Mezzanotte',['Misa de Gallo','Julaften','Le réveillon']],
+['mix','In welchem Land bringen die Heiligen Drei Könige Geschenke?','Mexiko',['Norwegen','Frankreich','USA']],
+['mix','In welchem Land isst man die Bûche de Noël?','Frankreich',['Italien','Deutschland','Mexiko']],
+['mix','In welchen zwei Ländern stellen Kinder ihre Schuhe auf?','Mexiko und Frankreich',['Deutschland und USA','Norwegen und Italien','USA und Norwegen']],
+['mix','In welchem Land bringt der Julenisse die Geschenke?','Norwegen',['Italien','Mexiko','Deutschland']],
+['mix','In welchem Land bringt eine freundliche Hexe die Geschenke?','Italien',['Frankreich','USA','Norwegen']],
+['mix','In welchem Land feiert man die Posada?','Mexiko',['Italien','Frankreich','USA']],
+['mix','In welchem Land gibt es Pumpkin Pie zum Nachtisch?','USA',['Norwegen','Italien','Deutschland']],
+['mix','In welchem Land bringt das Christkind die Geschenke?','Deutschland',['Mexiko','USA','Frankreich']],
+['mix','In welchem Land stellen Kinder Reisbrei für den Weihnachtswichtel nach draußen?','Norwegen',['Deutschland','Frankreich','Mexiko']],
+['mix','In welchen Ländern gehen viele Familien in die Mitternachtsmesse?','Mexiko, Norwegen und Italien',['Nur in Deutschland','Nur in den USA','In keinem der Länder']]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+let found={};try{found=JSON.parse(localStorage.getItem('wiaw-found')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('wiaw-found',JSON.stringify(found))}catch(e){}};
+const has=id=>!!found[id];
+const done=c=>c.keys.every(k=>has(k.id));
+const anyDone=()=>L.some(done);
+let cur=null,tab=0;
+function head(){
+  const n=L.filter(done).length;$('count').textContent=`${n} von 6 erforscht`;
+  const ok=n>0;$('qbtn').classList.toggle('locked',!ok);$('qbtn').textContent=ok?'Quiz-Modus starten':'Quiz-Modus (erst ein Land erforschen)';
+}
+function drawMap(){
+  $('pins').innerHTML=L.map(c=>`<button class="pin${done(c)?' done':''}" style="left:${c.x}%;top:${c.y}%" data-id="${c.id}" aria-label="${done(c)?c.name+' (erforscht)':'Unbekanntes Land'}" title="${done(c)?c.name:'Was ist hier los?'}">${done(c)?'✓':'?'}</button>`).join('');
+  $('list').innerHTML=L.map(c=>`<button class="${done(c)?'done':''}" data-id="${c.id}">${c.name}<span>${done(c)?'✓':''}</span></button>`).join('');
+  head();
+}
+function para(c,p){let i=0;return p.replace(RX,(m,q,txt)=>{const k=c.keys.find(k=>k.txt===txt&&k.q===q&&!k._r);k._r=1;return `<span class="k${has(k.id)?' found':''}" data-k="${k.id}">${txt}</span>`})}
+function drawTab(){
+  const c=cur;c.keys.forEach(k=>delete k._r);
+  const tabKeys=i=>c.keys.filter(k=>k.tab===i);
+  $('tabs').innerHTML=HEADS.map((h,i)=>{const ks=tabKeys(i),f=ks.filter(k=>has(k.id)).length;return `<button class="tab${f===ks.length?' full':''}" role="tab" id="tab${i}" aria-selected="${i===tab}" data-i="${i}"><i>${f===ks.length?'✓':f+'/'+ks.length}</i>${h}</button>`}).join('');
+  const qs=QT[tab].map(q=>{const ks=tabKeys(tab).filter(k=>k.q===q),f=ks.filter(k=>has(k.id)).length;
+    return ks.length?`<li class="${f===ks.length?'ok':''}">${Q[q]} (${f} von ${ks.length})</li>`:`<li>${Q[q]} – steht nicht im Text</li>`}).join('');
+  $('panel').setAttribute('aria-labelledby','tab'+tab);
+  $('panel').innerHTML=`<h3>${HEADS[tab]}</h3><div class="job"><b>Suchauftrag:</b> Lies den Text. Klicke auf die Wörter, die diese Fragen beantworten:<ul>${qs}</ul><button class="hint" id="hint">Tipp: Wo muss ich suchen?</button></div>`+c.t[tab].map(p=>`<p>${para(c,p)}</p>`).join('');
+  $('prev').disabled=tab===0;
+  $('next').textContent=tab===3?'Zur Weltkarte →':'Weiter →';
+  drawNotes();
+}
+function drawNotes(){
+  const c=cur;
+  const total=c.keys.length,f=c.keys.filter(k=>has(k.id)).length;
+  const grp=Object.keys(Q).map(q=>{const ks=c.keys.filter(k=>k.q===q&&has(k.id));const any=c.keys.some(k=>k.q===q);
+    return `<div class="grp"><h4>${Q[q]}</h4>${!any?'<p class="empty">steht nicht im Text</p>':ks.length?`<ul>${ks.map(k=>`<li>${esc(k.txt)}</li>`).join('')}</ul>`:'<p class="empty">noch nichts gefunden</p>'}</div>`}).join('');
+  $('notes').innerHTML=(f===total?`<div class="win"><b>Super, du hast alles gefunden!</b><br>Übertrage jetzt deine Notizen auf das Arbeitsblatt.</div>`:'')+`<h3>Mein Notizzettel</h3><p class="sub">${f} von ${total} Infos gefunden</p>`+grp;
+}
+function open(id){
+  cur=L.find(c=>c.id===id);
+  if(!cur){showMap();return}
+  tab=0;
+  $('title').innerHTML=flag(cur.k)+'Weihnachten in '+(cur.full||cur.name);
+  show('readView');drawTab();head();window.scrollTo(0,0);
+}
+function show(v){for(const s of ['mapView','readView','quizView'])$(s).hidden=s!==v}
+function showMap(){cur=null;show('mapView');drawMap()}
+// ---------- Quiz
+let qf='all',qs=[],qi=0,qok=0,qans=false;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const QN={all:'Alle Länder',de:'Deutschland',us:'USA',mx:'Mexiko',no:'Norwegen',fr:'Frankreich',it:'Italien'};
+function newRound(){
+  const pool=QUIZ.filter(q=>qf==='all'||q[0]===qf);
+  qs=shuffle(pool).slice(0,qf==='all'?10:pool.length).map(q=>({q:q[1],a:q[2],o:shuffle([q[2],...q[3]])}));
+  qi=0;qok=0;qans=false;drawQuiz();
+}
+function drawChips(){$('chips').innerHTML=Object.entries(QN).map(([k,v])=>`<button data-qf="${k}" aria-pressed="${qf===k}">${v}</button>`).join('')}
+function drawQuiz(){
+  drawChips();
+  if(qi>=qs.length){
+    const p=qok/qs.length;
+    $('qcard').innerHTML=`<div class="score"><p>Geschafft! Du hast</p><div class="big">${qok} / ${qs.length}</div><p>${p===1?'Alles richtig – du bist ein Weihnachts-Weltexperte!':p>=.7?'Toll gemacht! Du weißt schon sehr viel.':p>=.4?'Gut! Lies noch einmal nach und versuche es wieder.':'Lies die Texte noch einmal und probiere es dann nochmal!'}</p></div><div class="qnav" style="justify-content:center"><button class="alt" id="qmap">Zur Weltkarte</button><button id="qagain">Neue Runde</button></div>`;
+    return;
+  }
+  const x=qs[qi];
+  $('qcard').innerHTML=`<div class="qmeta"><span>Frage ${qi+1} von ${qs.length}</span><span>Richtig: ${qok}</span></div><div class="prog"><div style="width:${qi/qs.length*100}%"></div></div><h3 class="qq">${x.q}</h3><div class="opts">${x.o.map((o,i)=>`<button class="opt" data-o="${i}">${o}</button>`).join('')}</div><div id="fb"></div><div class="qnav"><button id="qnext" hidden>${qi===qs.length-1?'Ergebnis ansehen':'Nächste Frage →'}</button></div>`;
+  qans=false;
+}
+function answer(i){
+  if(qans)return;qans=true;
+  const x=qs[qi],ok=x.o[i]===x.a;if(ok)qok++;
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(x.o[j]===x.a)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
+  $('fb').innerHTML=`<p class="fb">${ok?'<b>Richtig!</b> Super gemacht.':`<b>Leider nicht.</b> Richtig ist: ${x.a}`}</p>`;
+  $('qnext').hidden=false;$('qnext').focus();
+}
+function openQuiz(){
+  if(!anyDone()){showMap();$('mapMsg').hidden=false;$('mapMsg').textContent='Der Quiz-Modus wird freigeschaltet, wenn du alle Infos zu einem Land gefunden hast. Klicke auf ein Fragezeichen!';return}
+  cur=null;show('quizView');newRound();window.scrollTo(0,0);
+}
+function route(){const h=location.hash.slice(1);$('mapMsg').hidden=true;h==='quiz'?openQuiz():h?open(h):showMap()}
+// ---------- Events
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const b=t.closest('[data-id]');if(b){location.hash=b.dataset.id;return}
+  const tb=t.closest('.tab');if(tb){tab=+tb.dataset.i;drawTab();return}
+  const k=t.closest('.k');if(k&&cur){if(!has(k.dataset.k)){found[k.dataset.k]=1;save();drawTab();head();const n=document.querySelector(`[data-k="${k.dataset.k}"]`);if(n)n.classList.add('pop')}return}
+  if(t.id==='hint'){document.querySelectorAll('.k:not(.found)').forEach(n=>{n.classList.add('flash');setTimeout(()=>n.classList.remove('flash'),2500)});return}
+  const qfb=t.closest('[data-qf]');if(qfb){qf=qfb.dataset.qf;newRound();return}
+  const ob=t.closest('.opt');if(ob){answer(+ob.dataset.o);return}
+  if(t.id==='qnext'){qi++;drawQuiz();return}
+  if(t.id==='qagain'){newRound();return}
+  if(t.id==='qmap'){location.hash='';return}
+});
+$('back').onclick=()=>{location.hash=''};
+$('qback').onclick=()=>{location.hash=''};
+$('qbtn').onclick=()=>{location.hash='quiz';if(location.hash==='#quiz')route()};
+$('prev').onclick=()=>{if(tab>0){tab--;drawTab()}};
+$('next').onclick=()=>{if(tab<3){tab++;drawTab();window.scrollTo({top:0})}else location.hash=''};
+document.addEventListener('keydown',e=>{if(!cur||$('readView').hidden)return;if(e.key==='ArrowRight'&&tab<3){tab++;drawTab()}if(e.key==='ArrowLeft'&&tab>0){tab--;drawTab()}});
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
